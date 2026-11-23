@@ -436,6 +436,60 @@
       transform: translateY(0);
     }
 
+    .card-play-next-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(18, 18, 18, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.22s cubic-bezier(0.2, 0.9, 0.25, 1);
+      z-index: 3;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+    }
+    .card-play-next-btn:hover {
+      background: var(--spotify-green);
+      color: #000000;
+      border-color: var(--spotify-green);
+      transform: scale(1.12);
+      box-shadow: 0 6px 16px rgba(30, 215, 96, 0.45);
+    }
+    .card-play-next-btn:active {
+      transform: scale(0.92) !important;
+    }
+
+    .continue-next-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+    .continue-next-btn:hover {
+      background: var(--spotify-green);
+      color: #000000;
+      border-color: var(--spotify-green);
+      transform: scale(1.08);
+    }
+
     .card-title {
       font-size: 13px;
       font-weight: 700;
@@ -2508,8 +2562,8 @@
 
     function recordPlayedQueueItem(song) {
       if (!song || !song.id) return;
-      // Keep only unique songs in chronological playback order (most recent first)
-      playedQueueHistory = [song, ...playedQueueHistory.filter(s => s.id !== song.id)].slice(0, 30);
+      // Keep in chronological order: oldest at top, most recently played down (at bottom)
+      playedQueueHistory = [...playedQueueHistory.filter(s => s.id !== song.id), song].slice(-30);
       localStorage.setItem('my_music_played_queue', JSON.stringify(playedQueueHistory));
     }
 
@@ -2532,7 +2586,8 @@
       const listEl = document.getElementById('queueListScroll');
       // Filter out current track from previously played so it only shows songs that were truly played before
       const currentTrack = (queueIndex >= 0 && queueIndex < queue.length) ? queue[queueIndex] : currentSong;
-      const verifiedPastSongs = playedQueueHistory.filter(s => !currentTrack || s.id !== currentTrack.id).slice(0, 15);
+      // Most recently played song is down at the bottom (slice -15, directly preceding Now Playing)
+      const verifiedPastSongs = playedQueueHistory.filter(s => !currentTrack || s.id !== currentTrack.id).slice(-15);
       const upcomingSongs = queue.slice(queueIndex + 1);
 
       document.getElementById('queueBadgeText').textContent = `Queue (${upcomingSongs.length})`;
@@ -3570,6 +3625,9 @@
           <div class="spotify-card" data-song-id="${song.id}" onclick="handleSongSelect('${safe}')">
             <div class="card-img-wrap">
               <img src="${song.thumbnail}" class="card-img" alt="${song.title}" loading="lazy">
+              <button class="card-play-next-btn" onclick="event.stopPropagation(); setAsPlayNext(JSON.parse(decodeURIComponent('${safe}')));" title="Play Next">
+                <i class="fa-solid fa-bolt-lightning"></i>
+              </button>
               <div class="card-play-btn"><i class="fa-solid fa-play"></i></div>
             </div>
             <div class="card-title">${song.title}</div>
@@ -3660,7 +3718,12 @@
             <div class="continue-title">${song.title}</div>
             <div class="continue-artist">${song.artist}</div>
           </div>
-          <button class="continue-play-circle"><i class="fa-solid fa-play"></i></button>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <button class="continue-next-btn" onclick="event.stopPropagation(); setAsPlayNext(JSON.parse(decodeURIComponent('${safe}')));" title="Play Next">
+              <i class="fa-solid fa-bolt-lightning"></i>
+            </button>
+            <button class="continue-play-circle"><i class="fa-solid fa-play"></i></button>
+          </div>
         </div>
       `;
       container.style.display = 'flex';
