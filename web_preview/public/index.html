@@ -120,7 +120,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: calc(env(safe-area-inset-top, 0px) + 24px) 20px 14px 20px;
+      padding: calc(env(safe-area-inset-top, 0px) + 38px) 20px 14px 20px;
       /* Rich deep emerald to midnight gradient */
       background: linear-gradient(135deg, #072a15 0%, #0d1e15 45%, #121212 100%);
       border-bottom: 1px solid rgba(30, 215, 96, 0.2);
@@ -2305,7 +2305,8 @@
           <span id="autoplayStatusText">Autoplay: ON</span>
         </button>
         <button class="option-chip-btn stop-btn" onclick="stopAndDismissPlayback()">
-          <span>End Playback</span>
+          <i class="fa-solid fa-stop" style="margin-right: 4px;"></i>
+          <span>Stop</span>
         </button>
       </div>
     </div>
@@ -4145,11 +4146,16 @@
 
     function closeFullscreenPlayer() {
       const fullPlayer = document.getElementById('fullPlayer');
+      const bottomNav = document.querySelector('.bottom-nav');
       if (!fullPlayer) return;
       fullPlayer.style.transition = 'transform 0.42s cubic-bezier(0.19, 1, 0.22, 1), opacity 0.35s ease, border-radius 0.42s ease';
       fullPlayer.classList.remove('open');
       fullPlayer.style.transform = '';
       fullPlayer.style.borderRadius = '';
+      if (bottomNav) {
+        bottomNav.style.transition = 'transform 0.38s cubic-bezier(0.19, 1, 0.22, 1)';
+        bottomNav.style.transform = 'translateY(0)';
+      }
     }
 
     // --- Bidirectional Gestures: Drag-Down to Minimize & Slide-Up on Mini-Player to Open ---
@@ -4308,6 +4314,7 @@
         }
 
         if (deltaY > 8) {
+          const bottomNav = document.querySelector('.bottom-nav');
           if (!isSlidingUp) {
             isSlidingUp = true;
             // Prime full player for live dragging
@@ -4315,6 +4322,7 @@
             fullPlayer.style.transition = 'none';
             fullPlayer.style.opacity = '1';
             fullPlayer.style.pointerEvents = 'none';
+            if (bottomNav) bottomNav.style.transition = 'none';
             // Sync background and artwork
             if (currentSong && currentSong.thumbnail) {
               const bgArtwork = document.getElementById('fullPlayerBgArtwork');
@@ -4327,6 +4335,13 @@
           upCurrentY = point.clientY;
 
           const windowHeight = window.innerHeight;
+          // Phase 1: During first 65px of upward drag, slide bottom nav down offscreen first
+          const navDropProgress = Math.min(deltaY / 65, 1);
+          if (bottomNav) {
+            bottomNav.style.transform = `translateY(${navDropProgress * 70}px)`;
+          }
+
+          // Phase 2: Full player follows finger and expands up smoothly
           const translateY = Math.max(0, windowHeight - deltaY);
           const progress = Math.min(deltaY / (windowHeight * 0.75), 1);
           const scale = 0.92 + (progress * 0.08);
@@ -4352,13 +4367,16 @@
         isSlidingUp = false;
         fullPlayer.style.pointerEvents = '';
 
+        const bottomNav = document.querySelector('.bottom-nav');
         fullPlayer.style.transition = 'transform 0.38s cubic-bezier(0.2, 0.9, 0.25, 1), opacity 0.3s ease, border-radius 0.38s ease';
+        if (bottomNav) bottomNav.style.transition = 'transform 0.35s cubic-bezier(0.2, 0.9, 0.25, 1)';
 
         // Snap open if dragged up > 80px or flick velocity > 0.3
         if (deltaY > 80 || (deltaY > 30 && velocity > 0.3)) {
           fullPlayer.style.transform = 'translateY(0) scale(1)';
           fullPlayer.style.borderRadius = '0px';
           fullPlayer.classList.add('open');
+          if (bottomNav) bottomNav.style.transform = 'translateY(100%)';
           openFullscreenPlayer();
           setTimeout(() => {
             fullPlayer.style.transform = '';
@@ -4369,6 +4387,7 @@
           // Snap back down to closed state
           fullPlayer.style.transform = 'translateY(100%) scale(0.95)';
           fullPlayer.style.borderRadius = '32px';
+          if (bottomNav) bottomNav.style.transform = 'translateY(0)';
           setTimeout(() => {
             if (!fullPlayer.classList.contains('open')) {
               fullPlayer.style.display = 'none';
