@@ -1864,6 +1864,50 @@
       color: var(--spotify-green);
     }
 
+    /* Sleep Timer Modal Options */
+    .sleep-timer-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sleep-option-btn {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-md);
+      padding: 11px 16px;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .sleep-option-btn:hover {
+      background: rgba(30, 215, 96, 0.15);
+      border-color: rgba(30, 215, 96, 0.4);
+      color: var(--spotify-green);
+    }
+    .sleep-option-btn.selected {
+      background: rgba(30, 215, 96, 0.2);
+      border-color: var(--spotify-green);
+      color: var(--spotify-green);
+    }
+    .cancel-timer-btn {
+      border-color: rgba(255, 85, 85, 0.3) !important;
+      background: rgba(255, 85, 85, 0.08) !important;
+      margin-top: 4px;
+    }
+    .cancel-timer-btn:hover {
+      background: rgba(255, 85, 85, 0.18) !important;
+    }
+    #fullSleepTimerBtn.active {
+      color: var(--spotify-green) !important;
+      text-shadow: 0 0 10px rgba(30, 215, 96, 0.6);
+    }
+
     #yt-hidden-player {
       position: absolute;
       top: -9999px;
@@ -2107,6 +2151,9 @@
         </div>
 
         <div style="display:flex; align-items:center; gap:6px;">
+          <button class="row-action-btn" id="fullSleepTimerBtn" onclick="openSleepTimerModal()" title="Sleep Timer" style="font-size: 18px;">
+            <i class="fa-solid fa-moon"></i>
+          </button>
           <button class="row-action-btn" id="fullAddPlaylistBtn" onclick="openAddToPlaylistForCurrent()" title="Add to Playlist" style="font-size: 20px;">
             <i class="fa-solid fa-plus"></i>
           </button>
@@ -2190,6 +2237,10 @@
 
       <!-- Options Row -->
       <div class="now-playing-options-bar">
+        <button class="option-chip-btn" id="sleepTimerChipBtn" onclick="openSleepTimerModal()">
+          <i class="fa-solid fa-moon"></i>
+          <span id="sleepTimerStatusText">Sleep Timer</span>
+        </button>
         <button class="option-chip-btn" onclick="openAddToPlaylistForCurrent()">
           <i class="fa-solid fa-plus"></i>
           <span>Add to Playlist</span>
@@ -2224,6 +2275,50 @@
         <div class="modal-actions">
           <button class="modal-btn modal-btn-cancel" onclick="closeModal('addToPlaylistModal')">Close</button>
           <button class="modal-btn modal-btn-confirm" onclick="openCreatePlaylistModal()">+ New Playlist</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: Sleep Timer -->
+    <div class="modal-overlay" id="sleepTimerModal">
+      <div class="modal-dialog" style="max-width: 330px; text-align: center;">
+        <div style="width: 48px; height: 48px; border-radius: 50%; background: rgba(30, 215, 96, 0.15); color: var(--spotify-green); display: inline-flex; align-items: center; justify-content: center; font-size: 22px; margin: 0 auto 12px auto;">
+          <i class="fa-solid fa-moon"></i>
+        </div>
+        <div class="modal-title" style="margin-bottom: 4px;">Sleep Timer</div>
+        <p style="font-size: 12px; color: var(--spotify-subtext); margin-bottom: 16px;">
+          Select duration after which playback will turn off and app will auto-terminate.
+        </p>
+
+        <div class="sleep-timer-options" id="sleepTimerOptions">
+          <button class="sleep-option-btn" onclick="setSleepTimer(5)">
+            <span>5 Minutes</span>
+            <i class="fa-solid fa-clock"></i>
+          </button>
+          <button class="sleep-option-btn" onclick="setSleepTimer(10)">
+            <span>10 Minutes</span>
+            <i class="fa-solid fa-clock"></i>
+          </button>
+          <button class="sleep-option-btn" onclick="setSleepTimer(15)">
+            <span>15 Minutes</span>
+            <i class="fa-solid fa-clock"></i>
+          </button>
+          <button class="sleep-option-btn" onclick="setSleepTimer(20)">
+            <span>20 Minutes</span>
+            <i class="fa-solid fa-clock"></i>
+          </button>
+          <button class="sleep-option-btn" onclick="setSleepTimer(30)">
+            <span>30 Minutes</span>
+            <i class="fa-solid fa-clock"></i>
+          </button>
+          <button class="sleep-option-btn cancel-timer-btn" id="cancelSleepTimerBtn" onclick="cancelSleepTimer()" style="display: none;">
+            <span style="color: #ff5555;">Turn Off Timer</span>
+            <i class="fa-solid fa-xmark" style="color: #ff5555;"></i>
+          </button>
+        </div>
+
+        <div class="modal-actions" style="margin-top: 14px;">
+          <button class="modal-btn modal-btn-cancel" style="width: 100%;" onclick="closeModal('sleepTimerModal')">Cancel</button>
         </div>
       </div>
     </div>
@@ -3220,6 +3315,99 @@
       if (viewingPlaylistId === playlistId) renderPlaylistTracks(pl);
     }
 
+    // --- SLEEP TIMER STATE & CONTROLS ---
+    let sleepTimerId = null;
+    let sleepTimerSecondsRemaining = 0;
+    let sleepTimerTargetTime = 0;
+    let sleepTimerInterval = null;
+
+    function openSleepTimerModal() {
+      const cancelBtn = document.getElementById('cancelSleepTimerBtn');
+      if (cancelBtn) {
+        cancelBtn.style.display = sleepTimerId ? 'flex' : 'none';
+      }
+      document.getElementById('sleepTimerModal').classList.add('active');
+    }
+
+    function setSleepTimer(minutes) {
+      cancelSleepTimer(false);
+
+      sleepTimerSecondsRemaining = minutes * 60;
+      sleepTimerTargetTime = Date.now() + (sleepTimerSecondsRemaining * 1000);
+
+      updateSleepTimerUI();
+
+      sleepTimerInterval = setInterval(() => {
+        const remaining = Math.max(0, Math.round((sleepTimerTargetTime - Date.now()) / 1000));
+        sleepTimerSecondsRemaining = remaining;
+        updateSleepTimerUI();
+
+        if (remaining <= 0) {
+          clearInterval(sleepTimerInterval);
+          sleepTimerInterval = null;
+          sleepTimerId = null;
+          autoTerminateApp();
+        }
+      }, 1000);
+
+      sleepTimerId = sleepTimerInterval;
+      closeModal('sleepTimerModal');
+      showToast(`Sleep timer set: app turns off in ${minutes} minutes`);
+    }
+
+    function cancelSleepTimer(notify = true) {
+      if (sleepTimerInterval) {
+        clearInterval(sleepTimerInterval);
+        sleepTimerInterval = null;
+      }
+      sleepTimerId = null;
+      sleepTimerSecondsRemaining = 0;
+      sleepTimerTargetTime = 0;
+
+      updateSleepTimerUI();
+      closeModal('sleepTimerModal');
+      if (notify) {
+        showToast('Sleep timer turned off');
+      }
+    }
+
+    function updateSleepTimerUI() {
+      const chipBtn = document.getElementById('sleepTimerChipBtn');
+      const textEl = document.getElementById('sleepTimerStatusText');
+      const headerBtn = document.getElementById('fullSleepTimerBtn');
+
+      if (sleepTimerSecondsRemaining > 0) {
+        const mins = Math.floor(sleepTimerSecondsRemaining / 60);
+        const secs = sleepTimerSecondsRemaining % 60;
+        const formatted = mins > 0 ? `${mins}m` : `${secs}s`;
+
+        if (chipBtn) chipBtn.classList.add('active');
+        if (headerBtn) headerBtn.classList.add('active');
+        if (textEl) textEl.textContent = `Sleep: ${formatted}`;
+      } else {
+        if (chipBtn) chipBtn.classList.remove('active');
+        if (headerBtn) headerBtn.classList.remove('active');
+        if (textEl) textEl.textContent = 'Sleep Timer';
+      }
+    }
+
+    function autoTerminateApp() {
+      showToast('Sleep timer expired. Closing app...');
+      if (player && player.stopVideo) {
+        try { player.stopVideo(); } catch (e) {}
+      }
+      isPlaying = false;
+      stopProgressTracking();
+
+      setTimeout(() => {
+        if (window.AndroidBridge && window.AndroidBridge.quitApp) {
+          window.AndroidBridge.quitApp();
+          return;
+        }
+        quitApplication();
+      }, 600);
+    }
+
     function renderPlaylists() {
       const grid = document.getElementById('playlistGrid');
       grid.innerHTML = `
@@ -4063,9 +4251,24 @@
     
     // --- Android Back Navigation Handler ---
     window.handleAppBackPress = function() {
-      // 1. Check if song details modal is open
+      // 1. Check if any modal is open
+      const sleepModal = document.getElementById('sleepTimerModal');
+      if (sleepModal && sleepModal.classList.contains('active')) {
+        closeModal('sleepTimerModal');
+        return 'handled';
+      }
+      const addToPlaylistModal = document.getElementById('addToPlaylistModal');
+      if (addToPlaylistModal && addToPlaylistModal.classList.contains('active')) {
+        closeModal('addToPlaylistModal');
+        return 'handled';
+      }
+      const createPlaylistModal = document.getElementById('createPlaylistModal');
+      if (createPlaylistModal && createPlaylistModal.classList.contains('active')) {
+        closeModal('createPlaylistModal');
+        return 'handled';
+      }
       const detailsModal = document.getElementById('songDetailsModal');
-      if (detailsModal && detailsModal.classList.contains('open')) {
+      if (detailsModal && (detailsModal.classList.contains('open') || detailsModal.classList.contains('active'))) {
         closeModal('songDetailsModal');
         return 'handled';
       }
