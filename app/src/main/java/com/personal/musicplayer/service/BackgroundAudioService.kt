@@ -52,7 +52,7 @@ class BackgroundAudioService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val title = intent?.getStringExtra("title") ?: "A-Music"
+        val title = intent?.getStringExtra("title") ?: "ARocks"
         val artist = intent?.getStringExtra("artist") ?: "Playing in Background"
 
         val notification = createNotification(title, artist)

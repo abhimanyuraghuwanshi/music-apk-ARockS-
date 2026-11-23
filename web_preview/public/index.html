@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>A-Music</title>
+  <title>ARocks</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -152,9 +152,26 @@
     }
 
     .app-name {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      display: flex;
+      align-items: baseline;
+    }
+
+    .app-name .brand-lead {
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--spotify-green);
+      margin-right: 1px;
+      text-shadow: 0 0 12px rgba(30, 215, 96, 0.45);
+    }
+
+    .app-name .brand-tail {
       font-size: 19px;
-      font-weight: 800;
-      letter-spacing: -0.4px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: -0.2px;
     }
 
     .icon-btn {
@@ -1935,9 +1952,9 @@
     <header class="top-bar">
       <div class="app-branding">
         <div class="spotify-logo-icon">
-          <img src="logo.png" alt="A-Music Logo" />
+          <img src="logo.png" alt="ARocks Logo" />
         </div>
-        <div class="app-name">A-Music</div>
+        <div class="app-name"><span class="brand-lead">A</span><span class="brand-tail">Rocks</span></div>
       </div>
       <div class="top-actions">
         <button class="icon-btn quit-app-btn" id="quitAppBtn" onclick="quitApplication()">
@@ -4322,11 +4339,11 @@
     }
 
     function quitApplication() {
-      if (confirm('Are you sure you want to quit A-Music?')) {
+      if (confirm('Are you sure you want to quit ARocks?')) {
         if (player && player.stopVideo) player.stopVideo();
         isPlaying = false;
         stopProgressTracking();
-        showToast('Shutting down A-Music...');
+        showToast('Shutting down ARocks...');
         
         if (window.AndroidBridge && window.AndroidBridge.quitApp) {
           window.AndroidBridge.quitApp();
@@ -4339,7 +4356,7 @@
               <div style="width:56px; height:56px; border-radius:50%; background:#242424; display:flex; align-items:center; justify-content:center; margin-bottom:16px;">
                 <i class="fa-solid fa-power-off" style="font-size:24px; color:#ff5555;"></i>
               </div>
-              <h2 style="font-size:22px; margin-bottom:8px; font-weight:800;">A-Music Terminated</h2>
+              <h2 style="font-size:22px; margin-bottom:8px; font-weight:800;"><span style="color:#1ED760;">A</span>Rocks Terminated</h2>
               <p style="color:#b3b3b3; font-size:14px; margin-bottom:20px;">The player session has ended completely.</p>
               <button onclick="window.location.reload()" style="background:#1ED760; color:#000; border:none; padding:10px 22px; border-radius:500px; font-weight:700; font-size:13px; cursor:pointer;">Restart App</button>
             </div>

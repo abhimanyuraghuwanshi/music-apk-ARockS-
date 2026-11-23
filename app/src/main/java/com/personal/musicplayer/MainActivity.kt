@@ -238,7 +238,7 @@ class MainActivity : ComponentActivity() {
                 if (isPlaying) {
                     BackgroundAudioService.start(
                         this@MainActivity,
-                        title ?: "A-Music",
+                        title ?: "ARocks",
                         artist ?: "Playing in Background"
                     )
                 } else {
