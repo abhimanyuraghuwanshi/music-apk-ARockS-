@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">A-Music</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_search">Search</string>
+    <string name="nav_library">Library</string>
+    <string name="search_placeholder">Search songs, artists, albums...</string>
+    <string name="empty_library">No saved music yet</string>
+    <string name="trending_title">Vibe Picks &amp; Trending</string>
+</resources>
