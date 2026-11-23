@@ -3788,15 +3788,7 @@
             <div class="continue-title">${song.title}</div>
             <div class="continue-artist">${song.artist}</div>
           </div>
-          <div style="display:flex; align-items:center; gap:8px;">
-            <button class="continue-action-btn" onclick="event.stopPropagation(); openAddToPlaylist(JSON.parse(decodeURIComponent('${safe}')));" title="Add to Playlist">
-              <i class="fa-solid fa-plus"></i>
-            </button>
-            <button class="continue-action-btn" onclick="event.stopPropagation(); setAsPlayNext(JSON.parse(decodeURIComponent('${safe}')));" title="Play Next">
-              <i class="fa-solid fa-bolt-lightning"></i>
-            </button>
-            <button class="continue-play-circle"><i class="fa-solid fa-play"></i></button>
-          </div>
+          <button class="continue-play-circle"><i class="fa-solid fa-play"></i></button>
         </div>
       `;
       container.style.display = 'flex';
