@@ -47,7 +47,7 @@ fun NowPlayingScreen(
             IconButton(onClick = onClose) {
                 Icon(Icons.Default.KeyboardArrowDown, contentDescription = "Close", modifier = Modifier.size(32.dp))
             }
-            Text("Playing from YouTube (Ad-Free)", style = MaterialTheme.typography.bodyMedium)
+            Text("Now Playing", style = MaterialTheme.typography.bodyMedium)
             IconButton(onClick = onFavoriteToggle) {
                 Icon(Icons.Default.Favorite, contentDescription = "Favorite", tint = MaterialTheme.colorScheme.primary)
             }

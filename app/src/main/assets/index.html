@@ -794,9 +794,16 @@
       left: 0;
       right: 0;
       height: 68px;
-      background: rgba(18, 18, 18, 0.98);
-      backdrop-filter: blur(20px);
-      border-top: 1px solid var(--spotify-border);
+      background: rgba(18, 18, 18, 0.95);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      border-top: 1.5px solid rgba(255, 255, 255, 0.16);
+      border-left: 1px solid rgba(255, 255, 255, 0.08);
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom: none;
+      box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.5);
       display: flex;
       justify-content: space-around;
       align-items: center;
@@ -1955,7 +1962,7 @@
         <span>Search</span>
       </button>
       <button class="nav-btn" data-view="viewLibrary">
-        <i class="fa-solid fa-book-bookmark"></i>
+        <i class="fa-solid fa-lines-leaning"></i>
         <span>Your Library</span>
       </button>
     </nav>
@@ -3197,7 +3204,7 @@
       const resultsList = document.getElementById('searchResultsList');
       const resultsHeader = document.getElementById('searchResultsHeader');
       resultsHeader.style.display = 'block';
-      resultsList.innerHTML = `<div style="text-align:center; padding:30px; color:var(--spotify-subtext);"><i class="fa-solid fa-spinner fa-spin"></i> Searching YouTube...</div>`;
+      resultsList.innerHTML = `<div style="text-align:center; padding:30px; color:var(--spotify-subtext);"><i class="fa-solid fa-spinner fa-spin"></i> Searching songs...</div>`;
 
       fetch(`/api/search?q=${encodeURIComponent(query)}`)
         .then(res => res.json())
@@ -3561,7 +3568,7 @@
 
     function handleSongSelect(encoded) {
       const song = JSON.parse(decodeURIComponent(encoded));
-      playSong(song, true, { type: 'general', name: 'YouTube Music' });
+      playSong(song, true, { type: 'general', name: 'Music' });
     }
 
     function highlightActiveRows() {
