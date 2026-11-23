@@ -36,11 +36,31 @@ class MainActivity : ComponentActivity() {
 
     companion object {
         private const val TAG = "AbhiMusic"
+        var instance: MainActivity? = null
+    }
+
+    fun togglePlayFromNotification() {
+        runOnUiThread {
+            webView.evaluateJavascript("if (window.togglePlayPause) window.togglePlayPause();", null)
+        }
+    }
+
+    fun nextTrackFromNotification() {
+        runOnUiThread {
+            webView.evaluateJavascript("if (window.playNext) window.playNext();", null)
+        }
+    }
+
+    fun prevTrackFromNotification() {
+        runOnUiThread {
+            webView.evaluateJavascript("if (window.playPrev) window.playPrev();", null)
+        }
     }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        instance = this
 
         // Ensure window layout respects system insets so status bar is NOT covered or overlapped
         WindowCompat.setDecorFitsSystemWindows(window, true)
@@ -246,15 +266,12 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface
         fun onPlaybackStateChanged(isPlaying: Boolean, title: String?, artist: String?) {
             runOnUiThread {
-                if (isPlaying) {
-                    BackgroundAudioService.start(
-                        this@MainActivity,
-                        title ?: "ARocks",
-                        artist ?: "Playing in Background"
-                    )
-                } else {
-                    BackgroundAudioService.stop(this@MainActivity)
-                }
+                BackgroundAudioService.start(
+                    this@MainActivity,
+                    title ?: "ARocks",
+                    artist ?: "Playing in Background",
+                    isPlaying
+                )
             }
         }
 
