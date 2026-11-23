@@ -826,14 +826,11 @@
     .nav-btn:hover { color: var(--spotify-text); }
     .nav-btn.active { color: var(--spotify-green); }
 
-    /* FULLSCREEN PLAYER WITH VIBRANT ANIMATED GRADIENT BACKGROUND */
+    /* FULLSCREEN PLAYER WITH AMBIENT ARTWORK BACKGROUND */
     .full-player-overlay {
       position: absolute;
       inset: 0;
-      /* Deeper, rich animated atmospheric gradient */
-      background: linear-gradient(-45deg, #03140a, #0b3d1f, #072314, #081b24, #121212, #0d381c, #051a0d);
-      background-size: 380% 380%;
-      animation: gradientAurora 14s ease infinite alternate;
+      background: #0d0d0d;
       z-index: 100;
       display: flex;
       flex-direction: column;
@@ -853,6 +850,32 @@
       pointer-events: auto;
     }
 
+    /* Ambient Dynamic Artwork Background (from Song Cover) */
+    .full-player-bg-artwork {
+      position: absolute;
+      inset: -45px;
+      background-size: cover;
+      background-position: center;
+      filter: blur(52px) saturate(1.85) brightness(0.62);
+      transform: scale(1.15);
+      z-index: 0;
+      transition: opacity 0.6s ease;
+      will-change: opacity, background-image;
+      pointer-events: none;
+      opacity: 0;
+    }
+    .full-player-bg-artwork.loaded {
+      opacity: 1;
+    }
+    .full-player-bg-overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 32%, rgba(0, 0, 0, 0.18) 0%, rgba(10, 10, 10, 0.78) 100%),
+                  linear-gradient(to bottom, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.15) 35%, rgba(10, 10, 10, 0.92) 100%);
+      z-index: 1;
+      pointer-events: none;
+    }
+
     /* Safe Area insets for modern mobile screens (status bar & camera punch hole) */
     @media (max-width: 768px) {
       .full-player-overlay {
@@ -863,12 +886,6 @@
       }
     }
 
-    @keyframes gradientAurora {
-      0% { background-position: 0% 30%; }
-      50% { background-position: 100% 70%; }
-      100% { background-position: 30% 100%; }
-    }
-
     /* Ambient Pulsing Glow Blob */
     .aurora-glow-blob {
       position: absolute;
@@ -877,7 +894,17 @@
       width: 360px;
       height: 360px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(30, 215, 96, 0.38) 0%, rgba(13, 80, 42, 0.22) 45%, transparent 75%);
+      background: radial-gradient(circle, rgba(30, 215, 96, 0.35) 0%, rgba(13, 80, 42, 0.18) 45%, transparent 75%);
+      filter: blur(48px);
+      animation: blobFloat 10s ease-in-out infinite alternate;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .full-top, .player-view-stack, .scrubber-container, .full-controls-row, .full-bottom-row {
+      position: relative;
+      z-index: 2;
+    }
       filter: blur(65px);
       pointer-events: none;
       animation: floatGlow 8s ease-in-out infinite alternate;
@@ -1967,8 +1994,11 @@
       </button>
     </nav>
 
-    <!-- Fullscreen Now Playing Overlay with Vibrant Animated Gradient Background -->
+    <!-- Fullscreen Now Playing Overlay with Dynamic Ambient Artwork Background -->
     <div class="full-player-overlay" id="fullPlayer">
+      <!-- Ambient Dynamic Background Image (Blurred from song artwork) -->
+      <div class="full-player-bg-artwork" id="fullPlayerBgArtwork"></div>
+      <div class="full-player-bg-overlay"></div>
       <!-- Ambient Aurora Floating Glow Blob -->
       <div class="aurora-glow-blob"></div>
 
@@ -2329,6 +2359,17 @@
       document.getElementById('fullAlbumImg').src = song.thumbnail;
       document.getElementById('fullTitle').textContent = song.title;
       document.getElementById('fullArtist').textContent = song.artist;
+
+      // Update ambient blurred artwork background on full cover screen
+      const bgArtwork = document.getElementById('fullPlayerBgArtwork');
+      if (bgArtwork) {
+        if (song.thumbnail) {
+          bgArtwork.style.backgroundImage = `url("${song.thumbnail}")`;
+          bgArtwork.classList.add('loaded');
+        } else {
+          bgArtwork.classList.remove('loaded');
+        }
+      }
 
       updateHeartUI();
       renderQueueList();
@@ -3710,6 +3751,13 @@
         requestAnimationFrame(() => {
           albumImg.style.transform = isPlaying ? 'scale(1.02)' : 'scale(1)';
         });
+      }
+      if (currentSong && currentSong.thumbnail) {
+        const bgArtwork = document.getElementById('fullPlayerBgArtwork');
+        if (bgArtwork) {
+          bgArtwork.style.backgroundImage = `url("${currentSong.thumbnail}")`;
+          bgArtwork.classList.add('loaded');
+        }
       }
       if (document.getElementById('tabQueueBtn').classList.contains('active')) {
         renderQueueList();
