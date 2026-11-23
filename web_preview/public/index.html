@@ -3470,8 +3470,14 @@
       document.getElementById('createPlaylistModal').classList.add('active');
     }
 
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('active');
+    }
+
     function closeModal(id) {
-      document.getElementById(id).classList.remove('active');
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('active');
     }
 
     function confirmCreatePlaylist() {
@@ -4683,6 +4689,11 @@
     // --- Android Back Navigation Handler ---
     window.handleAppBackPress = function() {
       // 1. Check if any modal is open
+      const quitModal = document.getElementById('quitConfirmModal');
+      if (quitModal && quitModal.classList.contains('active')) {
+        closeModal('quitConfirmModal');
+        return 'handled';
+      }
       const sleepModal = document.getElementById('sleepTimerModal');
       if (sleepModal && sleepModal.classList.contains('active')) {
         closeModal('sleepTimerModal');
