@@ -98,10 +98,10 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        // Apply Window Insets listener so WebView content top padding leaves space for device status bar
+        // Apply Window Insets listener so WebView content padding leaves space for device status bar AND system navigation bar
         ViewCompat.setOnApplyWindowInsetsListener(webView) { view, insets ->
-            val statusBarHeight = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top
-            view.setPadding(0, statusBarHeight, 0, 0)
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            view.setPadding(0, systemBars.top, 0, systemBars.bottom)
             insets
         }
 
