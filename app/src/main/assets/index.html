@@ -468,7 +468,39 @@
       transform: scale(0.92) !important;
     }
 
-    .continue-next-btn {
+    .card-add-playlist-btn {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(18, 18, 18, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.22s cubic-bezier(0.2, 0.9, 0.25, 1);
+      z-index: 3;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+    }
+    .card-add-playlist-btn:hover {
+      background: var(--spotify-green);
+      color: #000000;
+      border-color: var(--spotify-green);
+      transform: scale(1.12);
+      box-shadow: 0 6px 16px rgba(30, 215, 96, 0.45);
+    }
+    .card-add-playlist-btn:active {
+      transform: scale(0.92) !important;
+    }
+
+    .continue-action-btn, .continue-next-btn {
       width: 38px;
       height: 38px;
       border-radius: 50%;
@@ -483,7 +515,7 @@
       transition: all 0.2s ease;
       flex-shrink: 0;
     }
-    .continue-next-btn:hover {
+    .continue-action-btn:hover, .continue-next-btn:hover {
       background: var(--spotify-green);
       color: #000000;
       border-color: var(--spotify-green);
@@ -2074,9 +2106,14 @@
           </button>
         </div>
 
-        <button class="row-action-btn" id="fullFavBtn" style="font-size: 22px;">
-          <i class="fa-regular fa-heart"></i>
-        </button>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <button class="row-action-btn" id="fullAddPlaylistBtn" onclick="openAddToPlaylistForCurrent()" title="Add to Playlist" style="font-size: 20px;">
+            <i class="fa-solid fa-plus"></i>
+          </button>
+          <button class="row-action-btn" id="fullFavBtn" style="font-size: 22px;">
+            <i class="fa-regular fa-heart"></i>
+          </button>
+        </div>
       </div>
 
       <!-- STABLE VIEW STACK: Cover View & Queue View without layout shifts -->
@@ -2153,6 +2190,10 @@
 
       <!-- Options Row -->
       <div class="now-playing-options-bar">
+        <button class="option-chip-btn" onclick="openAddToPlaylistForCurrent()">
+          <i class="fa-solid fa-plus"></i>
+          <span>Add to Playlist</span>
+        </button>
         <button class="option-chip-btn active" id="nowPlayingAutoplayBtn" onclick="toggleAutoplay()">
           <i class="fa-solid fa-wand-magic-sparkles"></i>
           <span id="autoplayStatusText">Autoplay: ON</span>
@@ -3127,16 +3168,42 @@
       }
     }
 
+    function openAddToPlaylistForCurrent() {
+      if (currentSong) {
+        openAddToPlaylist(currentSong);
+      } else {
+        showToast('No song currently playing');
+      }
+    }
+
     function openAddToPlaylist(song) {
+      if (!song) return;
       selectedSongForPlaylist = song;
       const listEl = document.getElementById('playlistSelectList');
-      listEl.innerHTML = playlists.map(pl => `
-        <div class="playlist-select-item" onclick="addSongToPlaylist('${pl.id}', selectedSongForPlaylist)">
-          <i class="fa-solid fa-list-music" style="color:var(--spotify-green);"></i>
-          <span style="font-weight:700; flex:1;">${pl.name}</span>
-          <span style="font-size:11px; color:var(--spotify-subtext);">${pl.songs.length} tracks</span>
-        </div>
-      `).join('');
+      if (!playlists || playlists.length === 0) {
+        listEl.innerHTML = `
+          <div style="text-align:center; padding:16px 0; color:var(--spotify-subtext); font-size:13px;">
+            No playlists yet. Create one now!
+          </div>
+          <button class="modal-btn modal-btn-confirm" style="width:100%; margin-top:8px;" onclick="closeModal('addToPlaylistModal'); openCreatePlaylistModal();">
+            <i class="fa-solid fa-plus"></i> Create New Playlist
+          </button>
+        `;
+      } else {
+        listEl.innerHTML = playlists.map(pl => `
+          <div class="playlist-select-item" onclick="addSongToPlaylist('${pl.id}', selectedSongForPlaylist)">
+            <i class="fa-solid fa-list-music" style="color:var(--spotify-green);"></i>
+            <span style="font-weight:700; flex:1;">${pl.name}</span>
+            <span style="font-size:11px; color:var(--spotify-subtext);">${pl.songs.length} tracks</span>
+          </div>
+        `).join('') + `
+          <div style="margin-top:12px; text-align:center;">
+            <button class="sub-link" style="font-size:12px; color:var(--spotify-green); background:none; border:none; cursor:pointer;" onclick="closeModal('addToPlaylistModal'); openCreatePlaylistModal();">
+              <i class="fa-solid fa-plus"></i> Create New Playlist
+            </button>
+          </div>
+        `;
+      }
       document.getElementById('addToPlaylistModal').classList.add('active');
     }
 
@@ -3625,6 +3692,9 @@
           <div class="spotify-card" data-song-id="${song.id}" onclick="handleSongSelect('${safe}')">
             <div class="card-img-wrap">
               <img src="${song.thumbnail}" class="card-img" alt="${song.title}" loading="lazy">
+              <button class="card-add-playlist-btn" onclick="event.stopPropagation(); openAddToPlaylist(JSON.parse(decodeURIComponent('${safe}')));" title="Add to Playlist">
+                <i class="fa-solid fa-plus"></i>
+              </button>
               <button class="card-play-next-btn" onclick="event.stopPropagation(); setAsPlayNext(JSON.parse(decodeURIComponent('${safe}')));" title="Play Next">
                 <i class="fa-solid fa-bolt-lightning"></i>
               </button>
@@ -3719,7 +3789,10 @@
             <div class="continue-artist">${song.artist}</div>
           </div>
           <div style="display:flex; align-items:center; gap:8px;">
-            <button class="continue-next-btn" onclick="event.stopPropagation(); setAsPlayNext(JSON.parse(decodeURIComponent('${safe}')));" title="Play Next">
+            <button class="continue-action-btn" onclick="event.stopPropagation(); openAddToPlaylist(JSON.parse(decodeURIComponent('${safe}')));" title="Add to Playlist">
+              <i class="fa-solid fa-plus"></i>
+            </button>
+            <button class="continue-action-btn" onclick="event.stopPropagation(); setAsPlayNext(JSON.parse(decodeURIComponent('${safe}')));" title="Play Next">
               <i class="fa-solid fa-bolt-lightning"></i>
             </button>
             <button class="continue-play-circle"><i class="fa-solid fa-play"></i></button>
