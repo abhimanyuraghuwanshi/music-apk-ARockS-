@@ -83,6 +83,8 @@ class MainActivity : ComponentActivity() {
                     // Intercept any search/suggestions/related/details API call regardless of host scheme
                     if (url.contains("/api/search")) {
                         return handleSearchRequest(url)
+                    } else if (url.contains("/api/trending")) {
+                        return handleSearchRequest(url.replace("/api/trending", "/api/search?q=Top+Music+Hits+2026"))
                     } else if (url.contains("/api/suggestions")) {
                         return handleSuggestionsRequest(url)
                     } else if (url.contains("/api/details")) {

@@ -1794,41 +1794,35 @@
         <!-- Continue Listening Box -->
         <div id="continueListeningContainer" style="display: none;"></div>
 
-        <!-- DIV 1: HORIZONTAL SCROLL CAROUSEL - MOST LISTENED TRACKS (MAX 20) -->
+        <!-- 1. YOUR RECENT -->
         <div class="section-header">
+          <h2>Your Recent</h2>
+        </div>
+        <div class="horizontal-carousel" id="carouselRecent"></div>
+
+        <!-- 2. MOST LISTENED -->
+        <div class="section-header" style="margin-top: 14px;">
           <h2>Most Listened</h2>
         </div>
-        <div class="horizontal-carousel" id="carouselList"></div>
+        <div class="horizontal-carousel" id="carouselMostListened"></div>
 
-        <!-- DIV 2: VERTICAL LIST - LATEST SONGS BY PREFERRED LANGUAGE -->
-        <div class="section-header" style="margin-top: 18px; margin-bottom: 6px;">
-          <h2>Latest & Popular</h2>
+        <!-- 3. FEATURED THIS WEEK -->
+        <div class="section-header" style="margin-top: 14px;">
+          <h2>Featured This Week</h2>
         </div>
-        <!-- Language Selection Bar -->
-        <div class="lang-pills-bar" id="langPillsBar">
-          <button class="lang-pill-btn active" data-lang="all" onclick="selectPreferredLanguage('all')">
-            <i class="fa-solid fa-globe"></i> All
-          </button>
-          <button class="lang-pill-btn" data-lang="bollywood" onclick="selectPreferredLanguage('bollywood')">
-            Bollywood
-          </button>
-          <button class="lang-pill-btn" data-lang="old" onclick="selectPreferredLanguage('old')">
-            Old Classics
-          </button>
-          <button class="lang-pill-btn" data-lang="hindi" onclick="selectPreferredLanguage('hindi')">
-            Hindi
-          </button>
-          <button class="lang-pill-btn" data-lang="english" onclick="selectPreferredLanguage('english')">
-            English
-          </button>
-          <button class="lang-pill-btn" data-lang="punjabi" onclick="selectPreferredLanguage('punjabi')">
-            Punjabi
-          </button>
-          <button class="lang-pill-btn" data-lang="kpop" onclick="selectPreferredLanguage('kpop')">
-            K-Pop
-          </button>
+        <div class="horizontal-carousel" id="carouselFeatured"></div>
+
+        <!-- 4. POPULAR HINDI -->
+        <div class="section-header" style="margin-top: 14px;">
+          <h2>Popular Hindi</h2>
         </div>
-        <div class="vertical-list" id="verticalList"></div>
+        <div class="horizontal-carousel" id="carouselHindi"></div>
+
+        <!-- 5. POPULAR ENGLISH -->
+        <div class="section-header" style="margin-top: 14px;">
+          <h2>Popular English</h2>
+        </div>
+        <div class="horizontal-carousel" id="carouselEnglish"></div>
       </section>
 
       <!-- 2. Search Panel -->
@@ -2331,6 +2325,7 @@
 
       updateHeartUI();
       renderQueueList();
+      if (typeof renderRecentCarousel === 'function') renderRecentCarousel();
 
       if (player && isPlayerReady) {
         player.loadVideoById(song.id);
@@ -3353,10 +3348,11 @@
 
         try {
           renderContinueListening();
+          renderRecentCarousel();
           renderMostListened();
-          if (typeof loadLanguageSongs === 'function') {
-            loadLanguageSongs(selectedLanguage);
-          }
+          renderFeaturedThisWeek();
+          renderPopularHindi();
+          renderPopularEnglish();
         } catch (err) {
           console.error("Refresh error:", err);
         }
@@ -3397,8 +3393,7 @@
       });
     }
 
-    // --- Home Feeds: Most Listened (Max 20) & Language-Specific Latest Tracks ---
-    let selectedLanguage = localStorage.getItem('my_music_preferred_lang') || 'all';
+    // --- Home Feeds: Recent, Most Listened, Featured, Hindi, English ---
     let playCounts = JSON.parse(localStorage.getItem('my_music_play_counts') || '{}');
 
     function recordPlayCount(song) {
@@ -3407,11 +3402,31 @@
       localStorage.setItem('my_music_play_counts', JSON.stringify(playCounts));
     }
 
-    function renderMostListened() {
-      const carouselEl = document.getElementById('carouselList');
-      carouselEl.innerHTML = `<div style="padding: 16px; color: var(--spotify-subtext); font-size: 13px;">Loading...</div>`;
+    // 1. Your Recent Carousel
+    function renderRecentCarousel() {
+      const el = document.getElementById('carouselRecent');
+      if (!el) return;
+      if (history && history.length > 0) {
+        renderCarouselItems(el, history.slice(0, 20));
+      } else {
+        el.innerHTML = `<div style="padding: 16px; color: var(--spotify-subtext); font-size: 13px;"><i class="fa-solid fa-spinner fa-spin" style="color:var(--spotify-green);"></i> Loading recent hits...</div>`;
+        fetch('/api/search?q=' + encodeURIComponent('Top Music Hits 2026'))
+          .then(res => res.json())
+          .then(data => {
+            renderCarouselItems(el, (data.results || []).slice(0, 20));
+          })
+          .catch(() => {
+            el.innerHTML = `<div style="padding: 16px; color: var(--spotify-subtext); font-size: 12px;">Start playing songs to see your recent plays here!</div>`;
+          });
+      }
+    }
 
-      // Gather from history + favorites + any played songs with counts
+    // 2. Most Listened Carousel
+    function renderMostListened() {
+      const carouselEl = document.getElementById('carouselMostListened');
+      if (!carouselEl) return;
+      carouselEl.innerHTML = `<div style="padding: 16px; color: var(--spotify-subtext); font-size: 13px;"><i class="fa-solid fa-spinner fa-spin" style="color:var(--spotify-green);"></i> Loading...</div>`;
+
       const countMap = {};
       history.forEach(s => {
         const count = playCounts[s.id] || 1;
@@ -3430,9 +3445,8 @@
         .map(item => item.song)
         .slice(0, 20);
 
-      // If user hasn't listened to enough songs yet, supplement with top trending hits
       if (sortedList.length < 5) {
-        fetch('/api/trending')
+        fetch('/api/search?q=' + encodeURIComponent('Most Streamed Songs Billboard Top Hits 2026'))
           .then(res => res.json())
           .then(data => {
             const extra = (data.results || []).filter(s => !sortedList.some(x => x.id === s.id));
@@ -3445,9 +3459,61 @@
       }
     }
 
+    // 3. Featured This Week Carousel
+    function renderFeaturedThisWeek() {
+      const el = document.getElementById('carouselFeatured');
+      if (!el) return;
+      el.innerHTML = `<div style="padding: 16px; color: var(--spotify-subtext); font-size: 13px;"><i class="fa-solid fa-spinner fa-spin" style="color:var(--spotify-green);"></i> Loading featured tracks...</div>`;
+
+      fetch('/api/search?q=' + encodeURIComponent('Billboard Hot 100 Top Songs This Week 2026'))
+        .then(res => res.json())
+        .then(data => {
+          renderCarouselItems(el, (data.results || []).slice(0, 20));
+        })
+        .catch(err => {
+          console.warn("Featured fetch failed:", err);
+          el.innerHTML = `<div style="padding: 16px; color: var(--spotify-subtext); font-size: 12px;">Unable to load featured tracks right now.</div>`;
+        });
+    }
+
+    // 4. Popular Hindi Carousel
+    function renderPopularHindi() {
+      const el = document.getElementById('carouselHindi');
+      if (!el) return;
+      el.innerHTML = `<div style="padding: 16px; color: var(--spotify-subtext); font-size: 13px;"><i class="fa-solid fa-spinner fa-spin" style="color:var(--spotify-green);"></i> Loading Hindi hits...</div>`;
+
+      fetch('/api/search?q=' + encodeURIComponent('Latest Bollywood Hindi Songs 2026 Top Hits'))
+        .then(res => res.json())
+        .then(data => {
+          renderCarouselItems(el, (data.results || []).slice(0, 20));
+        })
+        .catch(err => {
+          console.warn("Hindi fetch failed:", err);
+          el.innerHTML = `<div style="padding: 16px; color: var(--spotify-subtext); font-size: 12px;">Unable to load Hindi songs right now.</div>`;
+        });
+    }
+
+    // 5. Popular English Carousel
+    function renderPopularEnglish() {
+      const el = document.getElementById('carouselEnglish');
+      if (!el) return;
+      el.innerHTML = `<div style="padding: 16px; color: var(--spotify-subtext); font-size: 13px;"><i class="fa-solid fa-spinner fa-spin" style="color:var(--spotify-green);"></i> Loading English hits...</div>`;
+
+      fetch('/api/search?q=' + encodeURIComponent('Latest English Songs 2026 Billboard Top Hits'))
+        .then(res => res.json())
+        .then(data => {
+          renderCarouselItems(el, (data.results || []).slice(0, 20));
+        })
+        .catch(err => {
+          console.warn("English fetch failed:", err);
+          el.innerHTML = `<div style="padding: 16px; color: var(--spotify-subtext); font-size: 12px;">Unable to load English songs right now.</div>`;
+        });
+    }
+
     function renderCarouselItems(carouselEl, songs) {
+      if (!carouselEl) return;
       if (!songs || songs.length === 0) {
-        carouselEl.innerHTML = `<div style="padding: 16px; color: var(--spotify-subtext); font-size: 12px;">Start playing songs to see your most listened tracks here!</div>`;
+        carouselEl.innerHTML = `<div style="padding: 16px; color: var(--spotify-subtext); font-size: 12px;">Start playing songs to see tracks here!</div>`;
         return;
       }
       carouselEl.innerHTML = songs.map((song) => {
@@ -3455,7 +3521,7 @@
         return `
           <div class="spotify-card" data-song-id="${song.id}" onclick="handleSongSelect('${safe}')">
             <div class="card-img-wrap">
-              <img src="${song.thumbnail}" class="card-img" alt="${song.title}">
+              <img src="${song.thumbnail}" class="card-img" alt="${song.title}" loading="lazy">
               <div class="card-play-btn"><i class="fa-solid fa-play"></i></div>
             </div>
             <div class="card-title">${song.title}</div>
@@ -3463,46 +3529,6 @@
           </div>
         `;
       }).join('');
-    }
-
-    const langQueries = {
-      all: 'Top Music Hits 2026',
-      bollywood: 'Latest Bollywood Hindi Songs 2026 Top Hits',
-      old: 'Old Classic Hindi Songs Evergreen Golden Hits',
-      hindi: 'Latest Hindi Songs 2026 Bollywood Hits',
-      english: 'Latest English Songs 2026 Billboard Top Hits',
-      punjabi: 'Latest Punjabi Songs 2026 Hits',
-      kpop: 'Latest K-Pop Hits 2026 New Songs'
-    };
-
-    function selectPreferredLanguage(lang) {
-      selectedLanguage = lang;
-      localStorage.setItem('my_music_preferred_lang', lang);
-      document.querySelectorAll('.lang-pill-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.lang === lang);
-      });
-      loadLanguageSongs(lang);
-    }
-
-    function loadLanguageSongs(lang) {
-      const verticalEl = document.getElementById('verticalList');
-      verticalEl.innerHTML = `<div style="padding: 24px; text-align: center; color: var(--spotify-subtext); font-size: 13px;"><i class="fa-solid fa-spinner fa-spin" style="color:var(--spotify-green);"></i> Loading latest ${lang.toUpperCase()} tracks...</div>`;
-
-      const q = langQueries[lang] || langQueries.all;
-      fetch(`/api/search?q=${encodeURIComponent(q)}`)
-        .then(res => res.json())
-        .then(data => {
-          const songs = data.results || [];
-          if (songs.length === 0) {
-            verticalEl.innerHTML = `<div style="padding: 20px; text-align: center; color: var(--spotify-subtext);">No songs found.</div>`;
-            return;
-          }
-          verticalEl.innerHTML = songs.map((song, i) => renderTrackRow(song, i + 1)).join('');
-          queue = [...songs];
-        })
-        .catch(err => {
-          verticalEl.innerHTML = `<div style="padding: 20px; text-align: center; color: var(--spotify-subtext);">Failed to load songs. Tap refresh.</div>`;
-        });
     }
 
     function renderTrackRow(song, rank = null) {
@@ -3551,18 +3577,40 @@
     // --- Continue Listening ---
     function renderContinueListening() {
       const container = document.getElementById('continueListeningContainer');
-      if (hasPlayedMusicThisSession || !lastPlayed) {
+      if (!container) return;
+      if (hasPlayedMusicThisSession) {
         container.style.display = 'none';
         return;
       }
-      const playlistName = (lastPlayed.playbackContext && lastPlayed.playbackContext.name) ? lastPlayed.playbackContext.name : 'YouTube Hits';
+      const targetSong = (lastPlayed && lastPlayed.id) ? lastPlayed : (history && history.length > 0 ? history[0] : null);
+      if (!targetSong) {
+        fetch('/api/search?q=' + encodeURIComponent('Latest Trending Music Hits 2026'))
+          .then(res => res.json())
+          .then(data => {
+            const song = (data.results && data.results[0]);
+            if (song) {
+              displayContinueListening(song, false);
+            } else {
+              container.style.display = 'none';
+            }
+          })
+          .catch(() => { container.style.display = 'none'; });
+        return;
+      }
+      displayContinueListening(targetSong, targetSong === lastPlayed);
+    }
+
+    function displayContinueListening(song, isResume) {
+      const container = document.getElementById('continueListeningContainer');
+      if (!container || !song) return;
+      const safe = encodeURIComponent(JSON.stringify(song));
       container.innerHTML = `
-        <div class="continue-listen-box" onclick="resumeCachedPlayback()" >
-          <img src="${lastPlayed.thumbnail}" class="continue-thumb" alt="Resume">
+        <div class="continue-listen-box" onclick="${isResume ? 'resumeCachedPlayback()' : `handleSongSelect('${safe}')`}">
+          <img src="${song.thumbnail}" class="continue-thumb" alt="Continue Listening">
           <div class="continue-meta">
-            <div class="continue-tag">Resume ${playlistName}</div>
-            <div class="continue-title">${lastPlayed.title}</div>
-            <div class="continue-artist">${lastPlayed.artist}</div>
+            <div class="continue-tag"><i class="fa-solid fa-play" style="font-size: 10px; margin-right: 4px;"></i> Continue Listening</div>
+            <div class="continue-title">${song.title}</div>
+            <div class="continue-artist">${song.artist}</div>
           </div>
           <button class="continue-play-circle"><i class="fa-solid fa-play"></i></button>
         </div>
@@ -3748,8 +3796,11 @@
     setupInfiniteScroll();
     setupPullToRefresh();
     renderContinueListening();
+    renderRecentCarousel();
     renderMostListened();
-    selectPreferredLanguage(selectedLanguage);
+    renderFeaturedThisWeek();
+    renderPopularHindi();
+    renderPopularEnglish();
     renderPlaylists();
     renderFavorites();
     renderHistory();
