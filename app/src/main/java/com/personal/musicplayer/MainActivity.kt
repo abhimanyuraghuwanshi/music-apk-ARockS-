@@ -1,6 +1,7 @@
 package com.personal.musicplayer
 
 import android.annotation.SuppressLint
+import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.view.ViewGroup
@@ -13,6 +14,9 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
+import androidx.core.app.ActivityCompat
+import android.content.pm.PackageManager
+import android.Manifest
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -40,6 +44,13 @@ class MainActivity : ComponentActivity() {
 
         // Ensure window layout respects system insets so status bar is NOT covered or overlapped
         WindowCompat.setDecorFitsSystemWindows(window, true)
+
+        // Request POST_NOTIFICATIONS on Android 13+ so notification appears on lock screen and status bar
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (ActivityCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 101)
+            }
+        }
 
         webView = object : WebView(this) {
             override fun onWindowVisibilityChanged(visibility: Int) {

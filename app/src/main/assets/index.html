@@ -120,7 +120,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 16px 20px;
+      padding: calc(env(safe-area-inset-top, 0px) + 24px) 20px 14px 20px;
       /* Rich deep emerald to midnight gradient */
       background: linear-gradient(135deg, #072a15 0%, #0d1e15 45%, #121212 100%);
       border-bottom: 1px solid rgba(30, 215, 96, 0.2);
@@ -411,13 +411,13 @@
     }
 
     .spotify-card {
-      flex: 0 0 calc((100% - 22px) / 2.7);
-      min-width: 108px;
-      max-width: 138px;
+      flex: 0 0 calc((100% - 16px) / 2.3);
+      min-width: 138px;
+      max-width: 160px;
       scroll-snap-align: start;
       background: var(--spotify-card);
       border-radius: var(--radius-md);
-      padding: 8px;
+      padding: 10px;
       cursor: pointer;
       position: relative;
       transition: all 0.25s ease;
@@ -3702,18 +3702,20 @@
 
         const clientY = e.touches ? e.touches[0].clientY : e.clientY;
         const diffY = clientY - startY;
+        const threshold = window.innerHeight / 3; // Must drag down at least 1/3rd of screen height
 
-        if (diffY > 25) {
-          const pullDist = Math.min((diffY - 25) * 0.45, 75);
+        if (diffY > 30) {
+          const progress = Math.min((diffY - 30) / (threshold - 30), 1.25);
+          const pullDist = Math.min(30 + (progress * 55), 85);
           indicator.style.height = `${pullDist}px`;
-          indicator.style.opacity = `${Math.min(pullDist / 40, 1)}`;
+          indicator.style.opacity = `${Math.min(progress * 1.2, 1)}`;
 
-          if (pullDist >= 62) {
+          if (diffY >= threshold) {
             indicator.classList.add('can-refresh');
             if (text) text.innerText = 'Release to refresh';
           } else {
             indicator.classList.remove('can-refresh');
-            if (text) text.innerText = 'Pull to refresh';
+            if (text) text.innerText = 'Pull down to refresh';
           }
         } else {
           indicator.style.height = '0px';
