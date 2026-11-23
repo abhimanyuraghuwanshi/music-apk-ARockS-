@@ -2684,18 +2684,21 @@
       if (repeatMode === 'one') {
         btn.classList.add('active');
         btn.style.color = 'var(--spotify-green)';
-        if (badge) badge.style.display = 'block';
-        showToast('Repeat: Repeat Current Track (1)');
+        btn.innerHTML = '<i class="fa-solid fa-repeat"></i><span style="position:absolute; font-size:9px; font-weight:900; background:var(--spotify-green); color:#000; border-radius:50%; width:13px; height:13px; line-height:13px; text-align:center; top:4px; right:4px;">1</span>';
+        btn.title = 'Repeat Current';
+        showToast('Repeat Current');
       } else if (repeatMode === 'all') {
         btn.classList.add('active');
         btn.style.color = 'var(--spotify-green)';
-        if (badge) badge.style.display = 'none';
-        showToast('Repeat: Repeat All');
+        btn.innerHTML = '<i class="fa-solid fa-repeat"></i>';
+        btn.title = 'Repeat All';
+        showToast('Repeat All');
       } else {
         btn.classList.remove('active');
         btn.style.color = '';
-        if (badge) badge.style.display = 'none';
-        showToast('Repeat: OFF');
+        btn.innerHTML = '<i class="fa-solid fa-repeat"></i>';
+        btn.title = 'Repeat Off';
+        showToast('Repeat Off');
       }
     }
 
