@@ -35,6 +35,11 @@ class BackgroundAudioService : Service() {
     private val serviceScope = CoroutineScope(Dispatchers.Main + serviceJob)
     private var currentArtwork: Bitmap? = null
     private var currentThumbnailUrl: String? = null
+    private var currentTitle: String = "ARocks"
+    private var currentArtist: String = "Music Player"
+    private var currentDurationMs: Long = 0
+    private var currentPositionMs: Long = 0
+    private var currentIsPlaying: Boolean = false
 
     companion object {
         const val CHANNEL_ID = "a_music_playback_channel_v2"
@@ -44,19 +49,45 @@ class BackgroundAudioService : Service() {
         const val ACTION_PAUSE = "com.personal.musicplayer.ACTION_PAUSE"
         const val ACTION_NEXT = "com.personal.musicplayer.ACTION_NEXT"
         const val ACTION_PREV = "com.personal.musicplayer.ACTION_PREV"
+        const val ACTION_UPDATE_PROGRESS = "com.personal.musicplayer.ACTION_UPDATE_PROGRESS"
 
-        fun start(context: Context, title: String, artist: String, isPlaying: Boolean = true, thumbnailUrl: String? = null) {
+        fun start(
+            context: Context,
+            title: String,
+            artist: String,
+            isPlaying: Boolean = true,
+            thumbnailUrl: String? = null,
+            positionMs: Long = 0,
+            durationMs: Long = 0
+        ) {
             val intent = Intent(context, BackgroundAudioService::class.java).apply {
                 putExtra("title", title)
                 putExtra("artist", artist)
                 putExtra("isPlaying", isPlaying)
                 putExtra("thumbnailUrl", thumbnailUrl)
+                putExtra("positionMs", positionMs)
+                putExtra("durationMs", durationMs)
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 context.startForegroundService(intent)
             } else {
                 context.startService(intent)
             }
+        }
+
+        fun updateProgress(
+            context: Context,
+            positionMs: Long,
+            durationMs: Long,
+            isPlaying: Boolean
+        ) {
+            val intent = Intent(context, BackgroundAudioService::class.java).apply {
+                action = ACTION_UPDATE_PROGRESS
+                putExtra("positionMs", positionMs)
+                putExtra("durationMs", durationMs)
+                putExtra("isPlaying", isPlaying)
+            }
+            context.startService(intent)
         }
 
         fun stop(context: Context) {
@@ -92,6 +123,12 @@ class BackgroundAudioService : Service() {
                 override fun onSkipToPrevious() {
                     MainActivity.instance?.prevTrackFromNotification()
                 }
+
+                override fun onSeekTo(pos: Long) {
+                    currentPositionMs = pos
+                    updateSessionPlaybackState(currentIsPlaying, pos)
+                    MainActivity.instance?.seekFromNotification(pos)
+                }
             })
             isActive = true
         }
@@ -103,51 +140,62 @@ class BackgroundAudioService : Service() {
             when (action) {
                 ACTION_PLAY, ACTION_PAUSE -> {
                     MainActivity.instance?.togglePlayFromNotification()
+                    return START_STICKY
                 }
                 ACTION_NEXT -> {
                     MainActivity.instance?.nextTrackFromNotification()
+                    return START_STICKY
                 }
                 ACTION_PREV -> {
                     MainActivity.instance?.prevTrackFromNotification()
+                    return START_STICKY
+                }
+                ACTION_UPDATE_PROGRESS -> {
+                    val pos = intent.getLongExtra("positionMs", currentPositionMs)
+                    val dur = intent.getLongExtra("durationMs", currentDurationMs)
+                    val isPlaying = intent.getBooleanExtra("isPlaying", currentIsPlaying)
+                    currentPositionMs = pos
+                    currentIsPlaying = isPlaying
+
+                    if (dur > 0 && dur != currentDurationMs) {
+                        currentDurationMs = dur
+                        updateMediaMetadata(currentTitle, currentArtist, currentArtwork, dur)
+                    }
+                    updateSessionPlaybackState(isPlaying, pos)
+                    return START_STICKY
                 }
             }
-            return START_STICKY
         }
 
-        val title = intent?.getStringExtra("title") ?: "ARocks"
-        val artist = intent?.getStringExtra("artist") ?: "Music Player"
+        val title = intent?.getStringExtra("title") ?: currentTitle
+        val artist = intent?.getStringExtra("artist") ?: currentArtist
         val isPlaying = intent?.getBooleanExtra("isPlaying", true) ?: true
         val thumbnailUrl = intent?.getStringExtra("thumbnailUrl")
+        val pos = intent?.getLongExtra("positionMs", currentPositionMs) ?: currentPositionMs
+        val dur = intent?.getLongExtra("durationMs", currentDurationMs) ?: currentDurationMs
 
-        // Update MediaSession PlaybackState
-        val playbackState = if (isPlaying) PlaybackStateCompat.STATE_PLAYING else PlaybackStateCompat.STATE_PAUSED
-        mediaSession?.setPlaybackState(
-            PlaybackStateCompat.Builder()
-                .setActions(
-                    PlaybackStateCompat.ACTION_PLAY or
-                    PlaybackStateCompat.ACTION_PAUSE or
-                    PlaybackStateCompat.ACTION_SKIP_TO_NEXT or
-                    PlaybackStateCompat.ACTION_SKIP_TO_PREVIOUS or
-                    PlaybackStateCompat.ACTION_PLAY_PAUSE
-                )
-                .setState(playbackState, PlaybackStateCompat.PLAYBACK_POSITION_UNKNOWN, 1.0f)
-                .build()
-        )
+        currentTitle = title
+        currentArtist = artist
+        currentIsPlaying = isPlaying
+        currentPositionMs = pos
+        if (dur > 0) currentDurationMs = dur
 
-        updateMediaMetadata(title, artist, currentArtwork)
+        // Update MediaSession PlaybackState with exact position & SEEK_TO action
+        updateSessionPlaybackState(isPlaying, pos)
+        updateMediaMetadata(title, artist, currentArtwork, currentDurationMs)
 
         val notification = createNotification(title, artist, isPlaying, currentArtwork)
         startForeground(NOTIFICATION_ID, notification)
 
-        // Asynchronously load artwork bitmap for MediaSession metadata & notification icon if changed
+        // Asynchronously load artwork bitmap if changed
         if (!thumbnailUrl.isNullOrEmpty() && thumbnailUrl != currentThumbnailUrl) {
             currentThumbnailUrl = thumbnailUrl
             serviceScope.launch {
                 val bitmap = fetchBitmap(thumbnailUrl)
                 if (bitmap != null) {
                     currentArtwork = bitmap
-                    updateMediaMetadata(title, artist, bitmap)
-                    val updatedNotification = createNotification(title, artist, isPlaying, bitmap)
+                    updateMediaMetadata(currentTitle, currentArtist, bitmap, currentDurationMs)
+                    val updatedNotification = createNotification(currentTitle, currentArtist, currentIsPlaying, bitmap)
                     val manager = getSystemService(NotificationManager::class.java)
                     manager?.notify(NOTIFICATION_ID, updatedNotification)
                 }
@@ -157,11 +205,33 @@ class BackgroundAudioService : Service() {
         return START_STICKY
     }
 
-    private fun updateMediaMetadata(title: String, artist: String, artwork: Bitmap?) {
+    private fun updateSessionPlaybackState(isPlaying: Boolean, positionMs: Long) {
+        val state = if (isPlaying) PlaybackStateCompat.STATE_PLAYING else PlaybackStateCompat.STATE_PAUSED
+        val playbackSpeed = if (isPlaying) 1.0f else 0.0f
+        mediaSession?.setPlaybackState(
+            PlaybackStateCompat.Builder()
+                .setActions(
+                    PlaybackStateCompat.ACTION_PLAY or
+                    PlaybackStateCompat.ACTION_PAUSE or
+                    PlaybackStateCompat.ACTION_SKIP_TO_NEXT or
+                    PlaybackStateCompat.ACTION_SKIP_TO_PREVIOUS or
+                    PlaybackStateCompat.ACTION_PLAY_PAUSE or
+                    PlaybackStateCompat.ACTION_SEEK_TO
+                )
+                .setState(state, positionMs, playbackSpeed)
+                .build()
+        )
+    }
+
+    private fun updateMediaMetadata(title: String, artist: String, artwork: Bitmap?, durationMs: Long) {
         val metaBuilder = MediaMetadataCompat.Builder()
             .putString(MediaMetadataCompat.METADATA_KEY_TITLE, title)
             .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, artist)
             .putString(MediaMetadataCompat.METADATA_KEY_ALBUM, "ARocks")
+
+        if (durationMs > 0) {
+            metaBuilder.putLong(MediaMetadataCompat.METADATA_KEY_DURATION, durationMs)
+        }
 
         if (artwork != null) {
             metaBuilder.putBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART, artwork)
@@ -225,7 +295,6 @@ class BackgroundAudioService : Service() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
 
-        // Previous Action Intent
         val prevIntent = Intent(this, BackgroundAudioService::class.java).apply {
             action = ACTION_PREV
         }
@@ -236,7 +305,6 @@ class BackgroundAudioService : Service() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
 
-        // Play/Pause Action Intent
         val playPauseIntent = Intent(this, BackgroundAudioService::class.java).apply {
             action = if (isPlaying) ACTION_PAUSE else ACTION_PLAY
         }
@@ -247,7 +315,6 @@ class BackgroundAudioService : Service() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
 
-        // Next Action Intent
         val nextIntent = Intent(this, BackgroundAudioService::class.java).apply {
             action = ACTION_NEXT
         }

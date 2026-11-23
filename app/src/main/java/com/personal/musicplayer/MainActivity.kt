@@ -57,6 +57,12 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    fun seekFromNotification(posMs: Long) {
+        runOnUiThread {
+            webView.evaluateJavascript("if (window.seekToMs) window.seekToMs($posMs);", null)
+        }
+    }
+
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -264,14 +270,35 @@ class MainActivity : ComponentActivity() {
 
     inner class WebAppInterface {
         @JavascriptInterface
-        fun onPlaybackStateChanged(isPlaying: Boolean, title: String?, artist: String?, thumbnailUrl: String? = null) {
+        fun onPlaybackStateChanged(
+            isPlaying: Boolean,
+            title: String?,
+            artist: String?,
+            thumbnailUrl: String? = null,
+            positionMs: Long = 0,
+            durationMs: Long = 0
+        ) {
             runOnUiThread {
                 BackgroundAudioService.start(
                     this@MainActivity,
                     title ?: "ARocks",
                     artist ?: "Playing in Background",
                     isPlaying,
-                    thumbnailUrl
+                    thumbnailUrl,
+                    positionMs,
+                    durationMs
+                )
+            }
+        }
+
+        @JavascriptInterface
+        fun updatePlaybackProgress(positionMs: Long, durationMs: Long, isPlaying: Boolean) {
+            runOnUiThread {
+                BackgroundAudioService.updateProgress(
+                    this@MainActivity,
+                    positionMs,
+                    durationMs,
+                    isPlaying
                 )
             }
         }

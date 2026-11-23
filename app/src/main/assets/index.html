@@ -434,6 +434,37 @@
       border: 1px solid rgba(255, 255, 255, 0.1);
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
     }
+    /* Skeleton Shimmer Loading Placeholder for consistent UI on launch */
+    .skeleton-card {
+      pointer-events: none;
+      user-select: none;
+    }
+    .skeleton-box {
+      background: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.1) 37%, rgba(255,255,255,0.04) 63%);
+      background-size: 400% 100%;
+      animation: skeletonShimmer 1.4s ease infinite;
+      border-radius: var(--radius-sm);
+    }
+    @keyframes skeletonShimmer {
+      0% { background-position: 100% 50%; }
+      100% { background-position: 0 50%; }
+    }
+    .skeleton-img {
+      width: 100%;
+      padding-top: 100%;
+      margin-bottom: 10px;
+    }
+    .skeleton-line {
+      height: 12px;
+      margin-bottom: 6px;
+    }
+    .skeleton-line.title {
+      width: 85%;
+    }
+    .skeleton-line.artist {
+      width: 55%;
+      height: 10px;
+    }
     .spotify-card:hover {
       background: rgba(45, 45, 45, 0.85);
       transform: translateY(-3px);
@@ -1904,6 +1935,89 @@
     .modal-btn-cancel { background: transparent; color: var(--spotify-subtext); }
     .modal-btn-confirm { background: var(--spotify-green); color: #000000; }
 
+    /* Custom Attractive Quit Dialog */
+    .quit-modal-dialog {
+      background: rgba(26, 26, 26, 0.95);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border: 1px solid rgba(255, 77, 77, 0.25);
+      border-radius: 24px;
+      padding: 26px 22px 20px 22px;
+      width: 88%;
+      max-width: 320px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), 0 0 35px rgba(255, 77, 77, 0.12);
+      transform: scale(0.92);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .modal-overlay.active .quit-modal-dialog {
+      transform: scale(1);
+    }
+    .quit-modal-icon {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 16px auto;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 77, 77, 0.25) 0%, rgba(255, 77, 77, 0.05) 70%);
+      border: 1.5px solid rgba(255, 77, 77, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ff4d4d;
+      font-size: 24px;
+      box-shadow: 0 0 20px rgba(255, 77, 77, 0.25);
+    }
+    .quit-modal-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 8px;
+      letter-spacing: -0.2px;
+    }
+    .quit-modal-subtitle {
+      font-size: 13px;
+      color: #a0a0a0;
+      line-height: 1.45;
+      margin-bottom: 22px;
+      padding: 0 6px;
+    }
+    .quit-modal-actions {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+    }
+    .quit-btn-cancel {
+      flex: 1;
+      padding: 12px 0;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      color: #e0e0e0;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+    .quit-btn-cancel:active {
+      background: rgba(255, 255, 255, 0.15);
+    }
+    .quit-btn-confirm {
+      flex: 1;
+      padding: 12px 0;
+      background: linear-gradient(135deg, #ff4d4d 0%, #e02828 100%);
+      border: none;
+      border-radius: 14px;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(255, 77, 77, 0.35);
+      transition: opacity 0.2s ease;
+    }
+    .quit-btn-confirm:active {
+      opacity: 0.85;
+    }
+
     .playlist-select-list {
       max-height: 200px;
       overflow-y: auto;
@@ -2024,31 +2138,51 @@
         <div class="section-header">
           <h2>Your Recent</h2>
         </div>
-        <div class="horizontal-carousel" id="carouselRecent"></div>
+        <div class="horizontal-carousel" id="carouselRecent">
+          <div class="spotify-card skeleton-card"><div class="skeleton-box skeleton-img"></div><div class="skeleton-box skeleton-line title"></div><div class="skeleton-box skeleton-line artist"></div></div>
+          <div class="spotify-card skeleton-card"><div class="skeleton-box skeleton-img"></div><div class="skeleton-box skeleton-line title"></div><div class="skeleton-box skeleton-line artist"></div></div>
+          <div class="spotify-card skeleton-card"><div class="skeleton-box skeleton-img"></div><div class="skeleton-box skeleton-line title"></div><div class="skeleton-box skeleton-line artist"></div></div>
+        </div>
 
         <!-- 2. MOST LISTENED -->
         <div class="section-header">
           <h2>Most Listened</h2>
         </div>
-        <div class="horizontal-carousel" id="carouselMostListened"></div>
+        <div class="horizontal-carousel" id="carouselMostListened">
+          <div class="spotify-card skeleton-card"><div class="skeleton-box skeleton-img"></div><div class="skeleton-box skeleton-line title"></div><div class="skeleton-box skeleton-line artist"></div></div>
+          <div class="spotify-card skeleton-card"><div class="skeleton-box skeleton-img"></div><div class="skeleton-box skeleton-line title"></div><div class="skeleton-box skeleton-line artist"></div></div>
+          <div class="spotify-card skeleton-card"><div class="skeleton-box skeleton-img"></div><div class="skeleton-box skeleton-line title"></div><div class="skeleton-box skeleton-line artist"></div></div>
+        </div>
 
         <!-- 3. FEATURED THIS WEEK -->
         <div class="section-header">
           <h2>Featured This Week</h2>
         </div>
-        <div class="horizontal-carousel" id="carouselFeatured"></div>
+        <div class="horizontal-carousel" id="carouselFeatured">
+          <div class="spotify-card skeleton-card"><div class="skeleton-box skeleton-img"></div><div class="skeleton-box skeleton-line title"></div><div class="skeleton-box skeleton-line artist"></div></div>
+          <div class="spotify-card skeleton-card"><div class="skeleton-box skeleton-img"></div><div class="skeleton-box skeleton-line title"></div><div class="skeleton-box skeleton-line artist"></div></div>
+          <div class="spotify-card skeleton-card"><div class="skeleton-box skeleton-img"></div><div class="skeleton-box skeleton-line title"></div><div class="skeleton-box skeleton-line artist"></div></div>
+        </div>
 
         <!-- 4. POPULAR HINDI -->
         <div class="section-header">
           <h2>Popular Hindi</h2>
         </div>
-        <div class="horizontal-carousel" id="carouselHindi"></div>
+        <div class="horizontal-carousel" id="carouselHindi">
+          <div class="spotify-card skeleton-card"><div class="skeleton-box skeleton-img"></div><div class="skeleton-box skeleton-line title"></div><div class="skeleton-box skeleton-line artist"></div></div>
+          <div class="spotify-card skeleton-card"><div class="skeleton-box skeleton-img"></div><div class="skeleton-box skeleton-line title"></div><div class="skeleton-box skeleton-line artist"></div></div>
+          <div class="spotify-card skeleton-card"><div class="skeleton-box skeleton-img"></div><div class="skeleton-box skeleton-line title"></div><div class="skeleton-box skeleton-line artist"></div></div>
+        </div>
 
         <!-- 5. POPULAR ENGLISH -->
         <div class="section-header">
           <h2>Popular English</h2>
         </div>
-        <div class="horizontal-carousel" id="carouselEnglish"></div>
+        <div class="horizontal-carousel" id="carouselEnglish">
+          <div class="spotify-card skeleton-card"><div class="skeleton-box skeleton-img"></div><div class="skeleton-box skeleton-line title"></div><div class="skeleton-box skeleton-line artist"></div></div>
+          <div class="spotify-card skeleton-card"><div class="skeleton-box skeleton-img"></div><div class="skeleton-box skeleton-line title"></div><div class="skeleton-box skeleton-line artist"></div></div>
+          <div class="spotify-card skeleton-card"><div class="skeleton-box skeleton-img"></div><div class="skeleton-box skeleton-line title"></div><div class="skeleton-box skeleton-line artist"></div></div>
+        </div>
       </section>
 
       <!-- 2. Search Panel -->
@@ -2311,7 +2445,20 @@
       </div>
     </div>
 
-    <!-- MODAL 1: Create Playlist -->
+    <!-- MODAL: Custom Quit Confirmation -->
+    <div class="modal-overlay" id="quitConfirmModal">
+      <div class="quit-modal-dialog">
+        <div class="quit-modal-icon">
+          <i class="fa-solid fa-power-off"></i>
+        </div>
+        <div class="quit-modal-title">Quit ARocks?</div>
+        <div class="quit-modal-subtitle">Background audio and playback service will be stopped completely.</div>
+        <div class="quit-modal-actions">
+          <button class="quit-btn-cancel" onclick="closeModal('quitConfirmModal')">Cancel</button>
+          <button class="quit-btn-confirm" onclick="confirmQuitApp()">Quit</button>
+        </div>
+      </div>
+    </div>
     <div class="modal-overlay" id="createPlaylistModal">
       <div class="modal-dialog">
         <div class="modal-title">Create New Playlist</div>
@@ -2476,16 +2623,37 @@
     function notifyNativePlayback(playing) {
       try {
         if (window.AndroidBridge && window.AndroidBridge.onPlaybackStateChanged) {
+          const curPos = (player && player.getCurrentTime) ? Math.floor(player.getCurrentTime() * 1000) : 0;
+          const dur = (player && player.getDuration) ? Math.floor(player.getDuration() * 1000) : 0;
           window.AndroidBridge.onPlaybackStateChanged(
             playing,
             currentSong ? currentSong.title : 'ARocks',
             currentSong ? currentSong.artist : 'Playing in Background',
-            currentSong && currentSong.thumbnail ? currentSong.thumbnail : ''
+            currentSong && currentSong.thumbnail ? currentSong.thumbnail : '',
+            curPos,
+            dur
           );
         }
       } catch (e) {
         console.warn('Bridge playback state error:', e);
       }
+    }
+
+    let lastReportedSec = -1;
+    function reportNativeProgress(curSec, durSec) {
+      try {
+        const floorSec = Math.floor(curSec);
+        if (floorSec !== lastReportedSec) {
+          lastReportedSec = floorSec;
+          if (window.AndroidBridge && window.AndroidBridge.updatePlaybackProgress) {
+            window.AndroidBridge.updatePlaybackProgress(
+              Math.floor(curSec * 1000),
+              Math.floor(durSec * 1000),
+              isPlaying
+            );
+          }
+        }
+      } catch (e) {}
     }
 
     function onPlayerStateChange(event) {
@@ -3025,6 +3193,7 @@
           document.getElementById('scrubberFill').style.width = `${pct}%`;
           document.getElementById('currentTime').textContent = formatTime(cur);
           document.getElementById('totalTime').textContent = formatTime(total);
+          reportNativeProgress(cur, total);
 
           if (currentSong) {
             lastPlayed = {
@@ -3884,7 +4053,6 @@
     function renderFeaturedThisWeek() {
       const el = document.getElementById('carouselFeatured');
       if (!el) return;
-      el.innerHTML = `<div style="padding: 16px; color: var(--spotify-subtext); font-size: 13px;"><i class="fa-solid fa-spinner fa-spin" style="color:var(--spotify-green);"></i> Loading featured tracks...</div>`;
 
       fetch('/api/search?q=' + encodeURIComponent('Billboard Hot 100 Top Songs This Week 2026'))
         .then(res => res.json())
@@ -3901,7 +4069,6 @@
     function renderPopularHindi() {
       const el = document.getElementById('carouselHindi');
       if (!el) return;
-      el.innerHTML = `<div style="padding: 16px; color: var(--spotify-subtext); font-size: 13px;"><i class="fa-solid fa-spinner fa-spin" style="color:var(--spotify-green);"></i> Loading Hindi hits...</div>`;
 
       fetch('/api/search?q=' + encodeURIComponent('Latest Bollywood Hindi Songs 2026 Top Hits'))
         .then(res => res.json())
@@ -3918,7 +4085,6 @@
     function renderPopularEnglish() {
       const el = document.getElementById('carouselEnglish');
       if (!el) return;
-      el.innerHTML = `<div style="padding: 16px; color: var(--spotify-subtext); font-size: 13px;"><i class="fa-solid fa-spinner fa-spin" style="color:var(--spotify-green);"></i> Loading English hits...</div>`;
 
       fetch('/api/search?q=' + encodeURIComponent('Latest English Songs 2026 Billboard Top Hits'))
         .then(res => res.json())
@@ -4478,31 +4644,34 @@
     }
 
     function quitApplication() {
-      if (confirm('Are you sure you want to quit ARocks?')) {
-        if (player && player.stopVideo) player.stopVideo();
-        isPlaying = false;
-        stopProgressTracking();
-        showToast('Shutting down ARocks...');
-        
-        if (window.AndroidBridge && window.AndroidBridge.quitApp) {
-          window.AndroidBridge.quitApp();
-          return;
-        }
+      openModal('quitConfirmModal');
+    }
 
-        setTimeout(() => {
-          document.body.innerHTML = `
-            <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:100vh; background:#0a0a0a; color:#fff; font-family:Inter,sans-serif; text-align:center; padding:20px;">
-              <div style="width:56px; height:56px; border-radius:50%; background:#242424; display:flex; align-items:center; justify-content:center; margin-bottom:16px;">
-                <i class="fa-solid fa-power-off" style="font-size:24px; color:#ff5555;"></i>
-              </div>
-              <h2 style="font-size:22px; margin-bottom:8px; font-weight:800;">ARocks Terminated</h2>
-              <p style="color:#b3b3b3; font-size:14px; margin-bottom:20px;">The player session has ended completely.</p>
-              <button onclick="window.location.reload()" style="background:#1ED760; color:#000; border:none; padding:10px 22px; border-radius:500px; font-weight:700; font-size:13px; cursor:pointer;">Restart App</button>
-            </div>
-          `;
-          try { window.close(); } catch (e) {}
-        }, 600);
+    function confirmQuitApp() {
+      closeModal('quitConfirmModal');
+      if (player && player.stopVideo) player.stopVideo();
+      isPlaying = false;
+      stopProgressTracking();
+      showToast('Shutting down ARocks...');
+      
+      if (window.AndroidBridge && window.AndroidBridge.quitApp) {
+        window.AndroidBridge.quitApp();
+        return;
       }
+
+      setTimeout(() => {
+        document.body.innerHTML = `
+          <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:100vh; background:#0a0a0a; color:#fff; font-family:Inter,sans-serif; text-align:center; padding:20px;">
+            <div style="width:56px; height:56px; border-radius:50%; background:#242424; display:flex; align-items:center; justify-content:center; margin-bottom:16px;">
+              <i class="fa-solid fa-power-off" style="font-size:24px; color:#ff5555;"></i>
+            </div>
+            <h2 style="font-size:22px; margin-bottom:8px; font-weight:800;">ARocks Terminated</h2>
+            <p style="color:#b3b3b3; font-size:14px; margin-bottom:20px;">The player session has ended completely.</p>
+            <button onclick="window.location.reload()" style="background:#1ED760; color:#000; border:none; padding:10px 22px; border-radius:500px; font-weight:700; font-size:13px; cursor:pointer;">Restart App</button>
+          </div>
+        `;
+        try { window.close(); } catch (e) {}
+      }, 600);
     }
 
     document.getElementById('miniOpenFull').addEventListener('click', openFullscreenPlayer);
@@ -4574,6 +4743,11 @@
     window.togglePlayPause = togglePlayPause;
     window.playNext = playNext;
     window.playPrev = playPrev;
+    window.seekToMs = function(ms) {
+      if (player && player.seekTo) {
+        player.seekTo(ms / 1000, true);
+      }
+    };
     setupInfiniteScroll();
     setupPullToRefresh();
     setupPlayerGestures();
