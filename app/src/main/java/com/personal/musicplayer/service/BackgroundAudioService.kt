@@ -7,20 +7,34 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
+import android.support.v4.media.MediaMetadataCompat
 import android.support.v4.media.session.MediaSessionCompat
 import android.support.v4.media.session.PlaybackStateCompat
 import androidx.core.app.NotificationCompat
 import androidx.media.app.NotificationCompat.MediaStyle
 import com.personal.musicplayer.MainActivity
 import com.personal.musicplayer.R
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.net.HttpURLConnection
+import java.net.URL
 
 class BackgroundAudioService : Service() {
 
     private var wakeLock: PowerManager.WakeLock? = null
     private var mediaSession: MediaSessionCompat? = null
+    private val serviceJob = Job()
+    private val serviceScope = CoroutineScope(Dispatchers.Main + serviceJob)
+    private var currentArtwork: Bitmap? = null
+    private var currentThumbnailUrl: String? = null
 
     companion object {
         const val CHANNEL_ID = "a_music_playback_channel_v2"
@@ -31,11 +45,12 @@ class BackgroundAudioService : Service() {
         const val ACTION_NEXT = "com.personal.musicplayer.ACTION_NEXT"
         const val ACTION_PREV = "com.personal.musicplayer.ACTION_PREV"
 
-        fun start(context: Context, title: String, artist: String, isPlaying: Boolean = true) {
+        fun start(context: Context, title: String, artist: String, isPlaying: Boolean = true, thumbnailUrl: String? = null) {
             val intent = Intent(context, BackgroundAudioService::class.java).apply {
                 putExtra("title", title)
                 putExtra("artist", artist)
                 putExtra("isPlaying", isPlaying)
+                putExtra("thumbnailUrl", thumbnailUrl)
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 context.startForegroundService(intent)
@@ -61,6 +76,23 @@ class BackgroundAudioService : Service() {
         }
 
         mediaSession = MediaSessionCompat(this, "ARocksMediaSession").apply {
+            setCallback(object : MediaSessionCompat.Callback() {
+                override fun onPlay() {
+                    MainActivity.instance?.togglePlayFromNotification()
+                }
+
+                override fun onPause() {
+                    MainActivity.instance?.togglePlayFromNotification()
+                }
+
+                override fun onSkipToNext() {
+                    MainActivity.instance?.nextTrackFromNotification()
+                }
+
+                override fun onSkipToPrevious() {
+                    MainActivity.instance?.prevTrackFromNotification()
+                }
+            })
             isActive = true
         }
     }
@@ -85,8 +117,9 @@ class BackgroundAudioService : Service() {
         val title = intent?.getStringExtra("title") ?: "ARocks"
         val artist = intent?.getStringExtra("artist") ?: "Music Player"
         val isPlaying = intent?.getBooleanExtra("isPlaying", true) ?: true
+        val thumbnailUrl = intent?.getStringExtra("thumbnailUrl")
 
-        // Update MediaSession state so Android system lock screen media widget shows correctly
+        // Update MediaSession PlaybackState
         val playbackState = if (isPlaying) PlaybackStateCompat.STATE_PLAYING else PlaybackStateCompat.STATE_PAUSED
         mediaSession?.setPlaybackState(
             PlaybackStateCompat.Builder()
@@ -101,14 +134,60 @@ class BackgroundAudioService : Service() {
                 .build()
         )
 
-        val notification = createNotification(title, artist, isPlaying)
+        updateMediaMetadata(title, artist, currentArtwork)
+
+        val notification = createNotification(title, artist, isPlaying, currentArtwork)
         startForeground(NOTIFICATION_ID, notification)
+
+        // Asynchronously load artwork bitmap for MediaSession metadata & notification icon if changed
+        if (!thumbnailUrl.isNullOrEmpty() && thumbnailUrl != currentThumbnailUrl) {
+            currentThumbnailUrl = thumbnailUrl
+            serviceScope.launch {
+                val bitmap = fetchBitmap(thumbnailUrl)
+                if (bitmap != null) {
+                    currentArtwork = bitmap
+                    updateMediaMetadata(title, artist, bitmap)
+                    val updatedNotification = createNotification(title, artist, isPlaying, bitmap)
+                    val manager = getSystemService(NotificationManager::class.java)
+                    manager?.notify(NOTIFICATION_ID, updatedNotification)
+                }
+            }
+        }
 
         return START_STICKY
     }
 
+    private fun updateMediaMetadata(title: String, artist: String, artwork: Bitmap?) {
+        val metaBuilder = MediaMetadataCompat.Builder()
+            .putString(MediaMetadataCompat.METADATA_KEY_TITLE, title)
+            .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, artist)
+            .putString(MediaMetadataCompat.METADATA_KEY_ALBUM, "ARocks")
+
+        if (artwork != null) {
+            metaBuilder.putBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART, artwork)
+            metaBuilder.putBitmap(MediaMetadataCompat.METADATA_KEY_ART, artwork)
+        }
+        mediaSession?.setMetadata(metaBuilder.build())
+    }
+
+    private suspend fun fetchBitmap(urlStr: String): Bitmap? = withContext(Dispatchers.IO) {
+        try {
+            val url = URL(urlStr)
+            val connection = url.openConnection() as HttpURLConnection
+            connection.doInput = true
+            connection.connectTimeout = 4000
+            connection.readTimeout = 4000
+            connection.connect()
+            val input = connection.inputStream
+            BitmapFactory.decodeStream(input)
+        } catch (e: Exception) {
+            null
+        }
+    }
+
     override fun onDestroy() {
         super.onDestroy()
+        serviceJob.cancel()
         mediaSession?.isActive = false
         mediaSession?.release()
         mediaSession = null
@@ -135,7 +214,7 @@ class BackgroundAudioService : Service() {
         }
     }
 
-    private fun createNotification(title: String, artist: String, isPlaying: Boolean): Notification {
+    private fun createNotification(title: String, artist: String, isPlaying: Boolean, artwork: Bitmap? = null): Notification {
         val openAppIntent = Intent(this, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
@@ -188,7 +267,7 @@ class BackgroundAudioService : Service() {
             mediaStyle.setMediaSession(token)
         }
 
-        return NotificationCompat.Builder(this, CHANNEL_ID)
+        val builder = NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle(title)
             .setContentText(artist)
             .setSmallIcon(R.mipmap.ic_launcher)
@@ -200,6 +279,11 @@ class BackgroundAudioService : Service() {
             .addAction(R.drawable.ic_media_prev, "Previous", prevPendingIntent)
             .addAction(playPauseIcon, playPauseTitle, playPausePendingIntent)
             .addAction(R.drawable.ic_media_next, "Next", nextPendingIntent)
-            .build()
+
+        if (artwork != null) {
+            builder.setLargeIcon(artwork)
+        }
+
+        return builder.build()
     }
 }

@@ -264,13 +264,14 @@ class MainActivity : ComponentActivity() {
 
     inner class WebAppInterface {
         @JavascriptInterface
-        fun onPlaybackStateChanged(isPlaying: Boolean, title: String?, artist: String?) {
+        fun onPlaybackStateChanged(isPlaying: Boolean, title: String?, artist: String?, thumbnailUrl: String? = null) {
             runOnUiThread {
                 BackgroundAudioService.start(
                     this@MainActivity,
                     title ?: "ARocks",
                     artist ?: "Playing in Background",
-                    isPlaying
+                    isPlaying,
+                    thumbnailUrl
                 )
             }
         }

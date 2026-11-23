@@ -2478,8 +2478,9 @@
         if (window.AndroidBridge && window.AndroidBridge.onPlaybackStateChanged) {
           window.AndroidBridge.onPlaybackStateChanged(
             playing,
-            currentSong ? currentSong.title : 'Abhi-music',
-            currentSong ? currentSong.artist : 'Playing in Background'
+            currentSong ? currentSong.title : 'ARocks',
+            currentSong ? currentSong.artist : 'Playing in Background',
+            currentSong && currentSong.thumbnail ? currentSong.thumbnail : ''
           );
         }
       } catch (e) {
@@ -2625,6 +2626,7 @@
         player.loadVideoById(song.id);
       }
 
+      notifyNativePlayback(true);
       highlightActiveRows();
     }
 
@@ -4569,6 +4571,9 @@
     };
 
     setupScrubberDrag();
+    window.togglePlayPause = togglePlayPause;
+    window.playNext = playNext;
+    window.playPrev = playPrev;
     setupInfiniteScroll();
     setupPullToRefresh();
     setupPlayerGestures();
