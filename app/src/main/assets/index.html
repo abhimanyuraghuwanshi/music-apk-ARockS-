@@ -3743,6 +3743,9 @@
 
     function openFullscreenPlayer() {
       const fullPlayer = document.getElementById('fullPlayer');
+      fullPlayer.style.transition = 'transform 0.48s cubic-bezier(0.19, 1, 0.22, 1), opacity 0.38s cubic-bezier(0.19, 1, 0.22, 1), border-radius 0.48s ease';
+      fullPlayer.style.transform = '';
+      fullPlayer.style.borderRadius = '';
       fullPlayer.classList.add('open');
       const albumImg = document.getElementById('fullAlbumImg');
       if (albumImg) {
@@ -3766,15 +3769,142 @@
 
     function closeFullscreenPlayer() {
       const fullPlayer = document.getElementById('fullPlayer');
+      if (!fullPlayer) return;
+      fullPlayer.style.transition = 'transform 0.42s cubic-bezier(0.19, 1, 0.22, 1), opacity 0.35s ease, border-radius 0.42s ease';
       fullPlayer.classList.remove('open');
+      fullPlayer.style.transform = '';
+      fullPlayer.style.borderRadius = '';
+    }
+
+    // --- Pull-Down Drag to Minimize Cover Screen ---
+    function setupPlayerDragToDismiss() {
+      const fullPlayer = document.getElementById('fullPlayer');
+      if (!fullPlayer) return;
+
+      let startY = 0;
+      let startX = 0;
+      let currentY = 0;
+      let isDragging = false;
+      let startTime = 0;
+
+      function isInteractiveTarget(target) {
+        if (!target) return false;
+        return !!target.closest(
+          'button, .icon-btn, .row-action-btn, .song-info-btn, .scrubber-track, .scrubber-container, .mode-tab-btn, input, .queue-action-link'
+        );
+      }
+
+      function onStart(e) {
+        if (!fullPlayer.classList.contains('open')) return;
+        if (isInteractiveTarget(e.target)) return;
+
+        // In Queue view, only allow drag down when queue list is scrolled to top
+        const queueScroll = document.getElementById('queueListScroll');
+        const queueTabActive = document.getElementById('tabQueueBtn')?.classList.contains('active');
+        if (queueTabActive && queueScroll && queueScroll.scrollTop > 5) {
+          return;
+        }
+
+        const point = e.touches ? e.touches[0] : e;
+        startY = point.clientY;
+        startX = point.clientX;
+        currentY = startY;
+        isDragging = false;
+        startTime = Date.now();
+      }
+
+      function onMove(e) {
+        if (startY === 0) return;
+        const point = e.touches ? e.touches[0] : e;
+        const deltaY = point.clientY - startY;
+        const deltaX = point.clientX - startX;
+
+        // If moving more horizontally than vertically, avoid vertical drag
+        if (!isDragging && Math.abs(deltaX) > Math.abs(deltaY)) {
+          return;
+        }
+
+        if (deltaY > 6) {
+          const queueScroll = document.getElementById('queueListScroll');
+          const queueTabActive = document.getElementById('tabQueueBtn')?.classList.contains('active');
+          if (queueTabActive && queueScroll && queueScroll.scrollTop > 0) {
+            return;
+          }
+
+          isDragging = true;
+          currentY = point.clientY;
+          fullPlayer.style.transition = 'none';
+
+          const translateY = Math.max(0, deltaY);
+          const progress = Math.min(translateY / (window.innerHeight * 0.75), 1);
+          const scale = 1 - (progress * 0.08);
+          const borderRadius = progress * 44;
+
+          fullPlayer.style.transform = `translateY(${translateY}px) scale(${scale})`;
+          fullPlayer.style.borderRadius = `${borderRadius}px`;
+
+          if (e.cancelable) e.preventDefault();
+        }
+      }
+
+      function onEnd() {
+        if (startY === 0) return;
+        const deltaY = currentY - startY;
+        const duration = Math.max(Date.now() - startTime, 1);
+        const velocity = deltaY / duration;
+
+        startY = 0;
+        startX = 0;
+
+        if (!isDragging) return;
+        isDragging = false;
+
+        fullPlayer.style.transition = 'transform 0.38s cubic-bezier(0.2, 0.9, 0.25, 1), opacity 0.3s ease, border-radius 0.38s ease';
+
+        // Minimize if dragged down more than 90px or with flick velocity > 0.35
+        if (deltaY > 90 || (deltaY > 35 && velocity > 0.35)) {
+          closeFullscreenPlayer();
+        } else {
+          // Snap back smoothly
+          fullPlayer.style.transform = 'translateY(0) scale(1)';
+          fullPlayer.style.borderRadius = '0px';
+          setTimeout(() => {
+            if (fullPlayer.classList.contains('open')) {
+              fullPlayer.style.transform = '';
+              fullPlayer.style.borderRadius = '';
+            }
+          }, 380);
+        }
+      }
+
+      fullPlayer.addEventListener('touchstart', onStart, { passive: true });
+      fullPlayer.addEventListener('touchmove', onMove, { passive: false });
+      fullPlayer.addEventListener('touchend', onEnd, { passive: true });
+      fullPlayer.addEventListener('touchcancel', onEnd, { passive: true });
+
+      let isMouseDown = false;
+      fullPlayer.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return;
+        isMouseDown = true;
+        onStart(e);
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (isMouseDown) onMove(e);
+      });
+      window.addEventListener('mouseup', () => {
+        if (isMouseDown) {
+          isMouseDown = false;
+          onEnd();
+        }
+      });
     }
 
     function quitApplication() {
-      if (confirm('Are you sure you want to quit Abhi-music?')) {
+      if (confirm('Are you sure you want to quit A-Music?')) {
         if (player && player.stopVideo) player.stopVideo();
         isPlaying = false;
         stopProgressTracking();
-        showToast('Shutting down Abhi-music...');
+        showToast('Shutting down A-Music...');
         
         if (window.AndroidBridge && window.AndroidBridge.quitApp) {
           window.AndroidBridge.quitApp();
@@ -3787,7 +3917,7 @@
               <div style="width:56px; height:56px; border-radius:50%; background:#242424; display:flex; align-items:center; justify-content:center; margin-bottom:16px;">
                 <i class="fa-solid fa-power-off" style="font-size:24px; color:#ff5555;"></i>
               </div>
-              <h2 style="font-size:22px; margin-bottom:8px; font-weight:800;">Abhi-music Terminated</h2>
+              <h2 style="font-size:22px; margin-bottom:8px; font-weight:800;">A-Music Terminated</h2>
               <p style="color:#b3b3b3; font-size:14px; margin-bottom:20px;">The player session has ended completely.</p>
               <button onclick="window.location.reload()" style="background:#1ED760; color:#000; border:none; padding:10px 22px; border-radius:500px; font-weight:700; font-size:13px; cursor:pointer;">Restart App</button>
             </div>
@@ -3850,6 +3980,7 @@
     setupScrubberDrag();
     setupInfiniteScroll();
     setupPullToRefresh();
+    setupPlayerDragToDismiss();
     renderContinueListening();
     renderRecentCarousel();
     renderMostListened();
