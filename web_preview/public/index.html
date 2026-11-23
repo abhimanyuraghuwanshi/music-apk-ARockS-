@@ -80,40 +80,13 @@
       height: 95vh;
     }
 
-    /* Tooltip */
+    /* Tooltip disabled across entire app */
     [data-tooltip] {
       position: relative;
     }
     [data-tooltip]::before {
-      content: attr(data-tooltip);
-      position: absolute;
-      bottom: calc(100% + 8px);
-      left: 50%;
-      transform: translateX(-50%) translateY(4px);
-      background: #282828;
-      color: #ffffff;
-      font-size: 11px;
-      font-weight: 700;
-      white-space: nowrap;
-      padding: 5px 10px;
-      border-radius: 6px;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.7);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      pointer-events: none;
-      opacity: 0;
-      visibility: hidden;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      z-index: 1000;
-    }
-    [data-tooltip]:hover::before {
-      opacity: 1;
-      visibility: visible;
-      transform: translateX(-50%) translateY(0);
-    }
-    /* Ensure action buttons in track rows always elevate their tooltips above row hover effects */
-    .row-actions [data-tooltip]::before {
-      z-index: 9999;
-      bottom: calc(100% + 10px);
+      display: none !important;
+      content: none !important;
     }
 
     /* Toast */
@@ -252,6 +225,7 @@
       will-change: transform, opacity;
     }
     .library-sub-panel.active-sub {
+      display: block !important;
       opacity: 1;
       transform: translateY(0);
     }
@@ -927,29 +901,37 @@
       border: 1px solid rgba(255, 255, 255, 0.1);
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
     }
+    .view-mode-switcher {
+      display: flex;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 4px;
+      border-radius: var(--radius-full);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+      position: relative;
+    }
     .mode-tab-btn {
       background: transparent;
-      border: 1px solid transparent;
+      border: none;
       color: var(--spotify-subtext);
       font-size: 13px;
       font-weight: 700;
       padding: 7px 18px;
       border-radius: var(--radius-full);
       cursor: pointer;
-      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: all 0.28s cubic-bezier(0.25, 1, 0.5, 1);
       display: flex;
       align-items: center;
       gap: 7px;
     }
     .mode-tab-btn:hover {
       color: var(--spotify-text);
-      background: rgba(255, 255, 255, 0.06);
     }
     .mode-tab-btn.active {
       background: var(--spotify-green);
       color: #000000;
-      border-color: var(--spotify-green);
-      box-shadow: 0 3px 12px rgba(30, 215, 96, 0.45);
+      box-shadow: 0 3px 14px rgba(30, 215, 96, 0.5);
+      transform: scale(1.02);
     }
 
     /* Stable Player View Stack to eliminate height shifts between Cover & Queue */
@@ -1741,7 +1723,7 @@
         <!-- DIV 1: HORIZONTAL SCROLL CAROUSEL - MOST LISTENED TRACKS (MAX 20) -->
         <div class="section-header">
           <h2>Most Listened</h2>
-          <span class="sub-link" onclick="renderMostListened()" data-tooltip="Refresh">Refresh</span>
+          <span class="sub-link" onclick="renderMostListened()">Refresh</span>
         </div>
         <div class="horizontal-carousel" id="carouselList"></div>
 
@@ -1787,7 +1769,7 @@
             placeholder="What do you want to listen to?"
             autocomplete="off"
           />
-          <button class="search-clear" id="searchClearBtn" data-tooltip="Clear">
+          <button class="search-clear" id="searchClearBtn">
             <i class="fa-solid fa-xmark"></i>
           </button>
         </div>
@@ -1796,7 +1778,7 @@
         <div class="recent-searches-box" id="recentSearchesBox">
           <div class="recent-header">
             <span class="recent-title">Recent Searches</span>
-            <button class="clear-recent-btn" onclick="clearSearchHistory()" data-tooltip="Clear All">Clear All</button>
+            <button class="clear-recent-btn" onclick="clearSearchHistory()">Clear All</button>
           </div>
           <div class="recent-chips-wrap" id="recentChipsWrap"></div>
         </div>
@@ -1814,16 +1796,16 @@
       <!-- 3. Library Panel -->
       <section class="view-panel" id="viewLibrary">
         <div class="library-tabs-bar">
-          <span class="library-tab-pill active" data-sub="subPlaylists" onclick="switchLibrarySubTab('subPlaylists')" data-tooltip="Playlists">Playlists</span>
-          <span class="library-tab-pill" data-sub="subLiked" onclick="switchLibrarySubTab('subLiked')" data-tooltip="Liked Songs">Liked Songs</span>
-          <span class="library-tab-pill" data-sub="subRecent" onclick="switchLibrarySubTab('subRecent')" data-tooltip="History">Recently Played</span>
+          <span class="library-tab-pill active" data-sub="subPlaylists" onclick="switchLibrarySubTab('subPlaylists')">Playlists</span>
+          <span class="library-tab-pill" data-sub="subLiked" onclick="switchLibrarySubTab('subLiked')">Liked Songs</span>
+          <span class="library-tab-pill" data-sub="subRecent" onclick="switchLibrarySubTab('subRecent')">Recently Played</span>
         </div>
 
         <!-- Sub 1: Playlists -->
-        <div id="subPlaylists" class="library-sub-panel">
+        <div id="subPlaylists" class="library-sub-panel active-sub" style="display: block;">
           <div class="section-header">
             <h2>Your Playlists</h2>
-            <span class="sub-link" onclick="openCreatePlaylistModal()" data-tooltip="New Playlist">+ New Playlist</span>
+            <span class="sub-link" onclick="openCreatePlaylistModal()">+ New Playlist</span>
           </div>
           <div class="playlist-grid" id="playlistGrid"></div>
         </div>
@@ -1841,7 +1823,7 @@
         <div id="subRecent" class="library-sub-panel" style="display: none;">
           <div class="section-header">
             <h2>Recently Played</h2>
-            <span class="sub-link" onclick="clearPlayHistory()" data-tooltip="Clear History">Clear</span>
+            <span class="sub-link" onclick="clearPlayHistory()">Clear</span>
           </div>
           <div class="vertical-list" id="historyList"></div>
         </div>
@@ -1851,7 +1833,7 @@
     <!-- Playlist Details View Page -->
     <div class="playlist-detail-page" id="playlistDetailPage">
       <div class="detail-header-bar">
-        <button class="icon-btn" onclick="closePlaylistDetail()" data-tooltip="Go Back"><i class="fa-solid fa-chevron-left"></i></button>
+        <button class="icon-btn" onclick="closePlaylistDetail()"><i class="fa-solid fa-chevron-left"></i></button>
         <span style="font-weight:700; font-size:14px;" id="detailHeaderTitle">Playlist</span>
         <div style="width: 32px;"></div>
       </div>
@@ -1862,8 +1844,8 @@
         <div class="detail-title" id="detailPlaylistName">Playlist Name</div>
         <div class="detail-count" id="detailPlaylistCount">0 Songs</div>
         <div class="detail-actions-row">
-          <button class="detail-play-btn" id="detailPlayAllBtn" data-tooltip="Play All"><i class="fa-solid fa-play"></i> Play All</button>
-          <button class="detail-delete-btn" id="detailDeleteBtn" data-tooltip="Delete Playlist"><i class="fa-solid fa-trash-can"></i> Delete</button>
+          <button class="detail-play-btn" id="detailPlayAllBtn"><i class="fa-solid fa-play"></i> Play All</button>
+          <button class="detail-delete-btn" id="detailDeleteBtn"><i class="fa-solid fa-trash-can"></i> Delete</button>
         </div>
       </div>
       <div style="padding: 10px 20px;">
@@ -1877,7 +1859,7 @@
     <!-- Mini Player Bar -->
     <div class="mini-player" id="miniPlayer">
       <img src="" class="mini-thumb" id="miniThumb" alt="Playing">
-      <div class="mini-info" id="miniOpenFull" data-tooltip="Expand Player">
+      <div class="mini-info" id="miniOpenFull">
         <div class="mini-title" id="miniTitle">Song Title</div>
         <div class="mini-artist" id="miniArtist">Artist Name</div>
       </div>
@@ -1887,10 +1869,10 @@
         <div class="eq-bar"></div>
         <div class="eq-bar"></div>
       </div>
-      <button class="row-action-btn" id="miniHeartBtn" onclick="event.stopPropagation(); toggleHeartForCurrent();" data-tooltip="Like">
+      <button class="row-action-btn" id="miniHeartBtn" onclick="event.stopPropagation(); toggleHeartForCurrent();">
         <i class="fa-regular fa-heart"></i>
       </button>
-      <button class="mini-play-btn" id="miniPlayBtn" onclick="event.stopPropagation(); togglePlayPause();" data-tooltip="Play/Pause">
+      <button class="mini-play-btn" id="miniPlayBtn" onclick="event.stopPropagation(); togglePlayPause();">
         <i class="fa-solid fa-play"></i>
       </button>
     </div>
@@ -1917,23 +1899,23 @@
       <div class="aurora-glow-blob"></div>
 
       <div class="full-top">
-        <button class="icon-btn" id="closeFullPlayerBtn" data-tooltip="Minimize" style="font-size: 22px;">
+        <button class="icon-btn" id="closeFullPlayerBtn" style="font-size: 22px;">
           <i class="fa-solid fa-chevron-down"></i>
         </button>
 
         <!-- Segmented Tab Switcher: [ Cover View ] [ Up Next Queue ] -->
         <div class="view-mode-switcher">
-          <button class="mode-tab-btn active" id="tabCoverBtn" onclick="switchPlayerView('cover')" data-tooltip="Cover View">
+          <button class="mode-tab-btn active" id="tabCoverBtn" onclick="switchPlayerView('cover')">
             <i class="fa-solid fa-compact-disc"></i>
             <span>Cover</span>
           </button>
-          <button class="mode-tab-btn" id="tabQueueBtn" onclick="switchPlayerView('queue')" data-tooltip="Queue View">
+          <button class="mode-tab-btn" id="tabQueueBtn" onclick="switchPlayerView('queue')">
             <i class="fa-solid fa-list-ul"></i>
             <span id="queueBadgeText">Queue (0)</span>
           </button>
         </div>
 
-        <button class="row-action-btn" id="fullFavBtn" data-tooltip="Save to Liked" style="font-size: 22px;">
+        <button class="row-action-btn" id="fullFavBtn" style="font-size: 22px;">
           <i class="fa-regular fa-heart"></i>
         </button>
       </div>
@@ -1944,7 +1926,7 @@
         <div class="player-cover-view" id="playerCoverView">
           <div class="full-album-wrap" style="position: relative;">
             <img src="" class="full-album-img" id="fullAlbumImg" alt="Album Cover">
-            <button class="song-info-btn" id="openSongDetailsBtn" onclick="openSongDetailsModal()" data-tooltip="Song Info">
+            <button class="song-info-btn" id="openSongDetailsBtn" onclick="openSongDetailsModal()">
               <i class="fa-solid fa-circle-info"></i>
             </button>
           </div>
@@ -1968,8 +1950,8 @@
           <div class="queue-header-row">
             <span class="queue-title">Queue History & Upcoming</span>
             <div class="queue-actions">
-              <span class="queue-action-link" onclick="shuffleUpcomingQueue()" data-tooltip="Shuffle"><i class="fa-solid fa-shuffle"></i> Shuffle</span>
-              <span class="queue-action-link" style="color:#ff5555;" onclick="clearUpcomingQueue()" data-tooltip="Clear Upcoming"><i class="fa-solid fa-trash-can"></i> Clear Upcoming</span>
+              <span class="queue-action-link" onclick="shuffleUpcomingQueue()"><i class="fa-solid fa-shuffle"></i> Shuffle</span>
+              <span class="queue-action-link" style="color:#ff5555;" onclick="clearUpcomingQueue()"><i class="fa-solid fa-trash-can"></i> Clear Upcoming</span>
             </div>
           </div>
           <div class="queue-list-scroll" id="queueListScroll">
@@ -1994,30 +1976,30 @@
 
       <!-- Controls Row with Tooltips -->
       <div class="full-controls-row">
-        <button class="ctrl-action" id="shuffleBtn" onclick="toggleShuffle()" data-tooltip="Shuffle">
+        <button class="ctrl-action" id="shuffleBtn" onclick="toggleShuffle()">
           <i class="fa-solid fa-shuffle"></i>
         </button>
-        <button class="ctrl-action" onclick="playPrev()" data-tooltip="Previous" style="font-size: 26px;">
+        <button class="ctrl-action" onclick="playPrev()" style="font-size: 26px;">
           <i class="fa-solid fa-backward-step"></i>
         </button>
-        <button class="ctrl-main-play" id="fullPlayBtn" onclick="togglePlayPause()" data-tooltip="Play/Pause">
+        <button class="ctrl-main-play" id="fullPlayBtn" onclick="togglePlayPause()">
           <i class="fa-solid fa-play"></i>
         </button>
-        <button class="ctrl-action" onclick="playNext()" data-tooltip="Next" style="font-size: 26px;">
+        <button class="ctrl-action" onclick="playNext()" style="font-size: 26px;">
           <i class="fa-solid fa-forward-step"></i>
         </button>
-        <button class="ctrl-action" id="repeatModeBtn" onclick="cycleRepeatMode()" data-tooltip="Repeat">
+        <button class="ctrl-action" id="repeatModeBtn" onclick="cycleRepeatMode()">
           <i class="fa-solid fa-repeat"></i>
         </button>
       </div>
 
       <!-- Options Row -->
       <div class="now-playing-options-bar">
-        <button class="option-chip-btn active" id="nowPlayingAutoplayBtn" onclick="toggleAutoplay()" data-tooltip="Autoplay">
+        <button class="option-chip-btn active" id="nowPlayingAutoplayBtn" onclick="toggleAutoplay()">
           <i class="fa-solid fa-wand-magic-sparkles"></i>
           <span id="autoplayStatusText">Autoplay: ON</span>
         </button>
-        <button class="option-chip-btn stop-btn" onclick="stopAndDismissPlayback()" data-tooltip="Stop Music">
+        <button class="option-chip-btn stop-btn" onclick="stopAndDismissPlayback()">
           <span>End Playback</span>
         </button>
       </div>
@@ -2054,7 +2036,7 @@
           <div class="modal-title" style="margin-bottom:0; display:flex; align-items:center; gap:8px;">
             <i class="fa-solid fa-circle-info" style="color:var(--spotify-green);"></i> Song Details
           </div>
-          <button class="icon-btn" onclick="closeModal('songDetailsModal')" data-tooltip="Close">
+          <button class="icon-btn" onclick="closeModal('songDetailsModal')">
             <i class="fa-solid fa-xmark"></i>
           </button>
         </div>
@@ -2079,6 +2061,7 @@
     let isPlaying = false;
     let queue = [];
     let queueIndex = -1;
+    let playedQueueHistory = JSON.parse(localStorage.getItem('my_music_played_queue') || '[]');
     let isShuffle = false;
     let repeatMode = 'off';
     let autoplayEnabled = true;
@@ -2196,8 +2179,16 @@
     // --- REPLAY & CONTINUOUS QUEUE ADVANCEMENT ---
     function handleTrackFinished() {
       if (repeatMode === 'one') {
-        player.seekTo(0);
-        player.playVideo();
+        if (player && player.seekTo) {
+          player.seekTo(0, true);
+          player.playVideo();
+          isPlaying = true;
+          updatePlayIcons();
+          startProgressTracking();
+          notifyNativePlayback(true);
+        } else if (currentSong) {
+          playSong(currentSong, false, activePlaybackContext);
+        }
       } else if (repeatMode === 'all') {
         playNext();
       } else if (queueIndex < queue.length - 1) {
@@ -2253,6 +2244,7 @@
       saveLastListened(song);
       saveHistory(song);
       recordPlayCount(song);
+      recordPlayedQueueItem(song);
 
       // Update UI
       document.getElementById('miniThumb').src = song.thumbnail;
@@ -2323,11 +2315,34 @@
       document.getElementById('shuffleBtn').classList.toggle('active', isShuffle);
     }
 
+    function updateRepeatUI() {
+      const btn = document.getElementById('repeatModeBtn');
+      const badge = document.getElementById('repeatOneBadge');
+      if (!btn) return;
+
+      if (repeatMode === 'one') {
+        btn.classList.add('active');
+        btn.style.color = 'var(--spotify-green)';
+        if (badge) badge.style.display = 'block';
+        showToast('Repeat: Repeat Current Track (1)');
+      } else if (repeatMode === 'all') {
+        btn.classList.add('active');
+        btn.style.color = 'var(--spotify-green)';
+        if (badge) badge.style.display = 'none';
+        showToast('Repeat: Repeat All');
+      } else {
+        btn.classList.remove('active');
+        btn.style.color = '';
+        if (badge) badge.style.display = 'none';
+        showToast('Repeat: OFF');
+      }
+    }
+
     function cycleRepeatMode() {
       const modes = ['off', 'one', 'all'];
       const nextIdx = (modes.indexOf(repeatMode) + 1) % modes.length;
       repeatMode = modes[nextIdx];
-      document.getElementById('repeatModeBtn').classList.toggle('active', repeatMode !== 'off');
+      updateRepeatUI();
     }
 
     function toggleAutoplay() {
@@ -2372,35 +2387,62 @@
       }
     }
 
+    function recordPlayedQueueItem(song) {
+      if (!song || !song.id) return;
+      // Keep only unique songs in chronological playback order (most recent first)
+      playedQueueHistory = [song, ...playedQueueHistory.filter(s => s.id !== song.id)].slice(0, 30);
+      localStorage.setItem('my_music_played_queue', JSON.stringify(playedQueueHistory));
+    }
+
+    function removePlayedQueueItem(songId) {
+      playedQueueHistory = playedQueueHistory.filter(s => s.id !== songId);
+      localStorage.setItem('my_music_played_queue', JSON.stringify(playedQueueHistory));
+      renderQueueList();
+      showToast('Removed from previously played');
+    }
+
+    function clearPlayedQueueHistory() {
+      playedQueueHistory = [];
+      localStorage.removeItem('my_music_played_queue');
+      renderQueueList();
+      showToast('Previously played cleared');
+    }
+
     // --- FULL QUEUE VIEW: PREVIOUS + CURRENT (SHIFTS DOWN) + UP-NEXT ---
     function renderQueueList() {
       const listEl = document.getElementById('queueListScroll');
-      // Show max 10 most recent results from previously played
-      const allPastSongs = queue.slice(0, queueIndex);
-      const pastStartIdx = Math.max(0, allPastSongs.length - 10);
-      const pastSongs = allPastSongs.slice(pastStartIdx);
+      // Filter out current track from previously played so it only shows songs that were truly played before
       const currentTrack = (queueIndex >= 0 && queueIndex < queue.length) ? queue[queueIndex] : currentSong;
+      const verifiedPastSongs = playedQueueHistory.filter(s => !currentTrack || s.id !== currentTrack.id).slice(0, 15);
       const upcomingSongs = queue.slice(queueIndex + 1);
 
       document.getElementById('queueBadgeText').textContent = `Queue (${upcomingSongs.length})`;
 
       let html = '';
 
-      // 1. Previously Played Section (Max 10 items displayed)
-      if (pastSongs.length > 0) {
-        html += `<div class="queue-section-header"><span>Previously Played (${pastSongs.length}${allPastSongs.length > 10 ? ' of ' + allPastSongs.length : ''})</span></div>`;
-        html += pastSongs.map((s, relIdx) => {
-          const absIdx = pastStartIdx + relIdx;
+      // 1. Previously Played Section: ONLY displayed if user has actually played songs before!
+      if (verifiedPastSongs.length > 0) {
+        html += `
+          <div class="queue-section-header">
+            <span>Previously Played (${verifiedPastSongs.length})</span>
+            <span class="queue-action-link" style="color:#ff5555; font-size:11px;" onclick="clearPlayedQueueHistory()">Clear</span>
+          </div>
+        `;
+        html += verifiedPastSongs.map((s) => {
+          const safe = encodeURIComponent(JSON.stringify(s));
           return `
-          <div class="queue-item played" onclick="jumpToQueueIndex(${absIdx})">
+          <div class="queue-item played" onclick="playSong(JSON.parse(decodeURIComponent('${safe}')), true)">
             <span style="font-size:13px; color:var(--spotify-subtext); margin-right:12px; flex-shrink:0;"><i class="fa-solid fa-rotate-left"></i></span>
             <img src="${s.thumbnail}" class="queue-thumb" alt="${s.title}">
             <div class="queue-meta">
               <div class="queue-item-title">${s.title}</div>
               <div class="queue-item-artist">${s.artist}</div>
             </div>
-            <button class="row-action-btn" data-tooltip="Play Next" onclick="event.stopPropagation(); setAsPlayNext(queue[${absIdx}])">
+            <button class="row-action-btn" onclick="event.stopPropagation(); setAsPlayNext(JSON.parse(decodeURIComponent('${safe}')))">
               <i class="fa-solid fa-bolt-lightning"></i>
+            </button>
+            <button class="queue-remove-btn" onclick="event.stopPropagation(); removePlayedQueueItem('${s.id}')">
+              <i class="fa-solid fa-xmark"></i>
             </button>
           </div>
         `;
@@ -2411,7 +2453,7 @@
       if (currentTrack) {
         html += `<div class="queue-section-header" style="color:var(--spotify-green);"><span>Now Playing</span></div>`;
         html += `
-          <div class="queue-item current-now" data-tooltip="Currently Playing">
+          <div class="queue-item current-now">
             <div class="equalizer-wave" style="margin-right:10px;">
               <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
             </div>
@@ -2440,13 +2482,13 @@
                  ondrop="handleQueueDrop(event, ${absIdx})"
                  ondragend="handleQueueDragEnd(event)"
                  onclick="jumpToQueueIndex(${absIdx})">
-              <span class="drag-handle" onclick="event.stopPropagation()" data-tooltip="Drag to Reorder"><i class="fa-solid fa-grip-lines"></i></span>
+              <span class="drag-handle" onclick="event.stopPropagation()"><i class="fa-solid fa-grip-lines"></i></span>
               <img src="${song.thumbnail}" class="queue-thumb" alt="${song.title}">
               <div class="queue-meta">
                 <div class="queue-item-title">${song.title}</div>
                 <div class="queue-item-artist">${song.artist}</div>
               </div>
-              <button class="queue-remove-btn" data-tooltip="Remove" onclick="event.stopPropagation(); removeQueueItem(${absIdx})">
+              <button class="queue-remove-btn" onclick="event.stopPropagation(); removeQueueItem(${absIdx})">
                 <i class="fa-solid fa-xmark"></i>
               </button>
             </div>
@@ -2719,13 +2761,13 @@
               </div>
               ${s.duration ? `<span class="track-duration">${s.duration}</span>` : ''}
               <div class="row-actions">
-                <button class="row-action-btn" data-tooltip="Play Next" onclick="event.stopPropagation(); setAsPlayNext(JSON.parse(decodeURIComponent('${safe}')))">
+                <button class="row-action-btn" onclick="event.stopPropagation(); setAsPlayNext(JSON.parse(decodeURIComponent('${safe}')))">
                   <i class="fa-solid fa-bolt-lightning"></i>
                 </button>
-                <button class="row-action-btn" data-tooltip="Add to Playlist" onclick="event.stopPropagation(); openAddToPlaylist(JSON.parse(decodeURIComponent('${safe}')))">
+                <button class="row-action-btn" onclick="event.stopPropagation(); openAddToPlaylist(JSON.parse(decodeURIComponent('${safe}')))">
                   <i class="fa-solid fa-plus"></i>
                 </button>
-                <button class="row-action-btn active heart-btn" data-tooltip="Remove from Liked" onclick="event.stopPropagation(); toggleHeartForSong(JSON.parse(decodeURIComponent('${safe}')))">
+                <button class="row-action-btn active heart-btn" onclick="event.stopPropagation(); toggleHeartForSong(JSON.parse(decodeURIComponent('${safe}')))">
                   <i class="fa-solid fa-heart"></i>
                 </button>
               </div>
@@ -2840,13 +2882,13 @@
             </div>
             ${song.duration ? `<span class="track-duration">${song.duration}</span>` : ''}
             <div class="row-actions">
-              <button class="row-action-btn" data-tooltip="Play Next" onclick="event.stopPropagation(); setAsPlayNext(JSON.parse(decodeURIComponent('${safe}')))">
+              <button class="row-action-btn" onclick="event.stopPropagation(); setAsPlayNext(JSON.parse(decodeURIComponent('${safe}')))">
                 <i class="fa-solid fa-bolt-lightning"></i>
               </button>
-              <button class="row-action-btn heart-btn ${isFav ? 'active' : ''}" data-tooltip="Save to Liked" onclick="event.stopPropagation(); toggleHeartForSong(JSON.parse(decodeURIComponent('${safe}')))">
+              <button class="row-action-btn heart-btn ${isFav ? 'active' : ''}" onclick="event.stopPropagation(); toggleHeartForSong(JSON.parse(decodeURIComponent('${safe}')))">
                 <i class="${isFav ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
               </button>
-              <button class="row-action-btn" data-tooltip="Remove from playlist" onclick="event.stopPropagation(); removeSongFromPlaylist('${pl.id}', '${song.id}')">
+              <button class="row-action-btn" onclick="event.stopPropagation(); removeSongFromPlaylist('${pl.id}', '${song.id}')">
                 <i class="fa-solid fa-xmark"></i>
               </button>
             </div>
@@ -2915,7 +2957,7 @@
       selectedSongForPlaylist = song;
       const listEl = document.getElementById('playlistSelectList');
       listEl.innerHTML = playlists.map(pl => `
-        <div class="playlist-select-item" onclick="addSongToPlaylist('${pl.id}', selectedSongForPlaylist)" data-tooltip="Add to Playlist">
+        <div class="playlist-select-item" onclick="addSongToPlaylist('${pl.id}', selectedSongForPlaylist)">
           <i class="fa-solid fa-list-music" style="color:var(--spotify-green);"></i>
           <span style="font-weight:700; flex:1;">${pl.name}</span>
           <span style="font-size:11px; color:var(--spotify-subtext);">${pl.songs.length} tracks</span>
@@ -2940,14 +2982,14 @@
     function renderPlaylists() {
       const grid = document.getElementById('playlistGrid');
       grid.innerHTML = `
-        <div class="playlist-card create-playlist-card" onclick="openCreatePlaylistModal()" data-tooltip="New Playlist">
+        <div class="playlist-card create-playlist-card" onclick="openCreatePlaylistModal()">
           <i class="fa-solid fa-plus"></i>
           <span style="font-size:12px; font-weight:700;">New Playlist</span>
         </div>
       ` + playlists.map(pl => {
         const cover = pl.songs.length > 0 ? pl.songs[0].thumbnail : '';
         return `
-          <div class="playlist-card" onclick="openPlaylistDetail('${pl.id}')" data-tooltip="Open Playlist">
+          <div class="playlist-card" onclick="openPlaylistDetail('${pl.id}')">
             <div class="playlist-card-icon">
               ${cover ? `<img src="${cover}" class="playlist-card-img" alt="${pl.name}">` : `<i class="fa-solid fa-music"></i>`}
             </div>
@@ -3007,7 +3049,7 @@
             const list = data.suggestions || [];
             if (list.length > 0) {
               suggestionsBox.innerHTML = list.map(item => `
-                <div class="suggestion-item" onclick="triggerSearch('${item.replace(/'/g, "\\'")}')" data-tooltip="Search Query">
+                <div class="suggestion-item" onclick="triggerSearch('${item.replace(/'/g, "\\'")}')">
                   <i class="fa-solid fa-magnifying-glass" style="color: var(--spotify-subtext);"></i>
                   <span>${item}</span>
                 </div>
@@ -3043,10 +3085,10 @@
         return;
       }
       recentChipsWrap.innerHTML = searchHistory.map(q => `
-        <div class="recent-chip" onclick="triggerSearch('${q.replace(/'/g, "\\'")}')" data-tooltip="Search Again">
+        <div class="recent-chip" onclick="triggerSearch('${q.replace(/'/g, "\\'")}')">
           <i class="fa-regular fa-clock" style="color:var(--spotify-subtext); font-size:11px;"></i>
           <span>${q}</span>
-          <i class="fa-solid fa-xmark chip-del" data-tooltip="Delete" onclick="event.stopPropagation(); removeSearchItem('${q.replace(/'/g, "\\'")}')"></i>
+          <i class="fa-solid fa-xmark chip-del" onclick="event.stopPropagation(); removeSearchItem('${q.replace(/'/g, "\\'")}')"></i>
         </div>
       `).join('');
       recentBox.style.display = 'block';
@@ -3275,13 +3317,13 @@
           </div>
           ${song.duration ? `<span class="track-duration">${song.duration}</span>` : ''}
           <div class="row-actions">
-            <button class="row-action-btn" data-tooltip="Play Next" onclick="event.stopPropagation(); setAsPlayNext(JSON.parse(decodeURIComponent('${safe}')))">
+            <button class="row-action-btn" onclick="event.stopPropagation(); setAsPlayNext(JSON.parse(decodeURIComponent('${safe}')))">
               <i class="fa-solid fa-bolt-lightning"></i>
             </button>
-            <button class="row-action-btn" data-tooltip="Add to Playlist" onclick="event.stopPropagation(); openAddToPlaylist(JSON.parse(decodeURIComponent('${safe}')))">
+            <button class="row-action-btn" onclick="event.stopPropagation(); openAddToPlaylist(JSON.parse(decodeURIComponent('${safe}')))">
               <i class="fa-solid fa-plus"></i>
             </button>
-            <button class="row-action-btn heart-btn ${isFav ? 'active' : ''}" data-tooltip="${isFav ? 'Unlike' : 'Like'}" onclick="event.stopPropagation(); toggleHeartForSong(JSON.parse(decodeURIComponent('${safe}')))">
+            <button class="row-action-btn heart-btn ${isFav ? 'active' : ''}" onclick="event.stopPropagation(); toggleHeartForSong(JSON.parse(decodeURIComponent('${safe}')))">
               <i class="${isFav ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
             </button>
           </div>
@@ -3320,7 +3362,7 @@
             <div class="continue-title">${lastPlayed.title}</div>
             <div class="continue-artist">${lastPlayed.artist}</div>
           </div>
-          <button class="continue-play-circle" data-tooltip="Play"><i class="fa-solid fa-play"></i></button>
+          <button class="continue-play-circle"><i class="fa-solid fa-play"></i></button>
         </div>
       `;
       container.style.display = 'flex';
@@ -3391,6 +3433,7 @@
         closePlaylistDetail();
 
         if (viewId === 'viewLibrary') {
+          switchLibrarySubTab('subPlaylists');
           renderPlaylists();
           renderFavorites();
           renderHistory();
@@ -3457,23 +3500,35 @@
     
     // --- Android Back Navigation Handler ---
     window.handleAppBackPress = function() {
+      // 1. Check if song details modal is open
+      const detailsModal = document.getElementById('songDetailsModal');
+      if (detailsModal && detailsModal.classList.contains('open')) {
+        closeModal('songDetailsModal');
+        return 'handled';
+      }
+
+      // 2. Check if Fullscreen Player / Cover is open
       const fullPlayer = document.getElementById('fullPlayer');
       if (fullPlayer && fullPlayer.classList.contains('open')) {
+        // If viewing Queue inside full player, smoothly return to Cover view first
         const tabQueueBtn = document.getElementById('tabQueueBtn');
         if (tabQueueBtn && tabQueueBtn.classList.contains('active')) {
           switchPlayerView('cover');
           return 'handled';
         }
+        // From cover view, back action closes cover and returns to screen beneath
         closeFullscreenPlayer();
         return 'handled';
       }
 
-      const playlistDetail = document.getElementById('playlistDetailView');
-      if (playlistDetail && playlistDetail.style.display !== 'none') {
+      // 3. Check if viewing Playlist Detail page
+      const playlistDetailPage = document.getElementById('playlistDetailPage');
+      if (playlistDetailPage && playlistDetailPage.classList.contains('open')) {
         closePlaylistDetail();
         return 'handled';
       }
 
+      // 4. Check if viewing a tab other than Home
       const homeNavBtn = document.querySelector('.nav-btn[data-view="viewHome"]');
       const homePanel = document.getElementById('viewHome');
       if (homePanel && !homePanel.classList.contains('active')) {
@@ -3483,6 +3538,7 @@
         }
       }
 
+      // 5. Already on Home view with no overlays -> minimize app
       return 'unhandled';
     };
 
