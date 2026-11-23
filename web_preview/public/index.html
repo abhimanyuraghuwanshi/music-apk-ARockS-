@@ -1923,7 +1923,7 @@
   <div class="app-container" id="appFrame">
     <!-- Toast Popup Notification -->
     <div class="toast-msg" id="toastMsg">
-      <i class="fa-solid fa-bolt-lightning"></i>
+      <i class="fa-solid fa-forward"></i>
       <span id="toastText">Playing Next!</span>
     </div>
 
@@ -2240,10 +2240,6 @@
         <button class="option-chip-btn" id="sleepTimerChipBtn" onclick="openSleepTimerModal()">
           <i class="fa-solid fa-moon"></i>
           <span id="sleepTimerStatusText">Sleep Timer</span>
-        </button>
-        <button class="option-chip-btn" onclick="openAddToPlaylistForCurrent()">
-          <i class="fa-solid fa-plus"></i>
-          <span>Add to Playlist</span>
         </button>
         <button class="option-chip-btn active" id="nowPlayingAutoplayBtn" onclick="toggleAutoplay()">
           <i class="fa-solid fa-wand-magic-sparkles"></i>
@@ -2749,7 +2745,7 @@
               <div class="queue-item-artist">${s.artist}</div>
             </div>
             <button class="row-action-btn" onclick="event.stopPropagation(); setAsPlayNext(JSON.parse(decodeURIComponent('${safe}')))">
-              <i class="fa-solid fa-bolt-lightning"></i>
+              <i class="fa-solid fa-forward"></i>
             </button>
             <button class="queue-remove-btn" onclick="event.stopPropagation(); removePlayedQueueItem('${s.id}')">
               <i class="fa-solid fa-xmark"></i>
@@ -2807,7 +2803,7 @@
       } else {
         html += `
           <div style="text-align:center; padding:24px 10px; color:var(--spotify-subtext); font-size:12px;">
-            No upcoming songs. Search any song and tap <i class="fa-solid fa-bolt-lightning" style="color:var(--spotify-green);"></i> to add to Play Next!
+            No upcoming songs. Search any song and tap <i class="fa-solid fa-forward" style="color:var(--spotify-green);"></i> to add to Play Next!
           </div>
         `;
       }
@@ -3072,7 +3068,7 @@
               ${s.duration ? `<span class="track-duration">${s.duration}</span>` : ''}
               <div class="row-actions">
                 <button class="row-action-btn" onclick="event.stopPropagation(); setAsPlayNext(JSON.parse(decodeURIComponent('${safe}')))">
-                  <i class="fa-solid fa-bolt-lightning"></i>
+                  <i class="fa-solid fa-forward"></i>
                 </button>
                 <button class="row-action-btn" onclick="event.stopPropagation(); openAddToPlaylist(JSON.parse(decodeURIComponent('${safe}')))">
                   <i class="fa-solid fa-plus"></i>
@@ -3193,7 +3189,7 @@
             ${song.duration ? `<span class="track-duration">${song.duration}</span>` : ''}
             <div class="row-actions">
               <button class="row-action-btn" onclick="event.stopPropagation(); setAsPlayNext(JSON.parse(decodeURIComponent('${safe}')))">
-                <i class="fa-solid fa-bolt-lightning"></i>
+                <i class="fa-solid fa-forward"></i>
               </button>
               <button class="row-action-btn heart-btn ${isFav ? 'active' : ''}" onclick="event.stopPropagation(); toggleHeartForSong(JSON.parse(decodeURIComponent('${safe}')))">
                 <i class="${isFav ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
@@ -3658,12 +3654,12 @@
         const clientY = e.touches ? e.touches[0].clientY : e.clientY;
         const diffY = clientY - startY;
 
-        if (diffY > 10) {
-          const pullDist = Math.min((diffY - 10) * 0.45, 65);
+        if (diffY > 25) {
+          const pullDist = Math.min((diffY - 25) * 0.45, 75);
           indicator.style.height = `${pullDist}px`;
-          indicator.style.opacity = `${Math.min(pullDist / 35, 1)}`;
+          indicator.style.opacity = `${Math.min(pullDist / 40, 1)}`;
 
-          if (pullDist >= 45) {
+          if (pullDist >= 62) {
             indicator.classList.add('can-refresh');
             if (text) text.innerText = 'Release to refresh';
           } else {
@@ -3884,7 +3880,7 @@
                 <i class="fa-solid fa-plus"></i>
               </button>
               <button class="card-play-next-btn" onclick="event.stopPropagation(); setAsPlayNext(JSON.parse(decodeURIComponent('${safe}')));" title="Play Next">
-                <i class="fa-solid fa-bolt-lightning"></i>
+                <i class="fa-solid fa-forward"></i>
               </button>
               <div class="card-play-btn"><i class="fa-solid fa-play"></i></div>
             </div>
@@ -3910,7 +3906,7 @@
           ${song.duration ? `<span class="track-duration">${song.duration}</span>` : ''}
           <div class="row-actions">
             <button class="row-action-btn" onclick="event.stopPropagation(); setAsPlayNext(JSON.parse(decodeURIComponent('${safe}')))">
-              <i class="fa-solid fa-bolt-lightning"></i>
+              <i class="fa-solid fa-forward"></i>
             </button>
             <button class="row-action-btn" onclick="event.stopPropagation(); openAddToPlaylist(JSON.parse(decodeURIComponent('${safe}')))">
               <i class="fa-solid fa-plus"></i>
@@ -4092,16 +4088,18 @@
       fullPlayer.style.borderRadius = '';
     }
 
-    // --- Pull-Down Drag to Minimize Cover Screen ---
-    function setupPlayerDragToDismiss() {
+    // --- Bidirectional Gestures: Drag-Down to Minimize & Slide-Up on Mini-Player to Open ---
+    function setupPlayerGestures() {
       const fullPlayer = document.getElementById('fullPlayer');
+      const miniPlayer = document.getElementById('miniPlayer');
       if (!fullPlayer) return;
 
-      let startY = 0;
-      let startX = 0;
-      let currentY = 0;
-      let isDragging = false;
-      let startTime = 0;
+      // 1. DRAG DOWN ON FULL PLAYER TO MINIMIZE
+      let downStartY = 0;
+      let downStartX = 0;
+      let downCurrentY = 0;
+      let isDraggingDown = false;
+      let downStartTime = 0;
 
       function isInteractiveTarget(target) {
         if (!target) return false;
@@ -4110,7 +4108,7 @@
         );
       }
 
-      function onStart(e) {
+      function onDownStart(e) {
         if (!fullPlayer.classList.contains('open')) return;
         if (isInteractiveTarget(e.target)) return;
 
@@ -4122,21 +4120,21 @@
         }
 
         const point = e.touches ? e.touches[0] : e;
-        startY = point.clientY;
-        startX = point.clientX;
-        currentY = startY;
-        isDragging = false;
-        startTime = Date.now();
+        downStartY = point.clientY;
+        downStartX = point.clientX;
+        downCurrentY = downStartY;
+        isDraggingDown = false;
+        downStartTime = Date.now();
       }
 
-      function onMove(e) {
-        if (startY === 0) return;
+      function onDownMove(e) {
+        if (downStartY === 0) return;
         const point = e.touches ? e.touches[0] : e;
-        const deltaY = point.clientY - startY;
-        const deltaX = point.clientX - startX;
+        const deltaY = point.clientY - downStartY;
+        const deltaX = point.clientX - downStartX;
 
         // If moving more horizontally than vertically, avoid vertical drag
-        if (!isDragging && Math.abs(deltaX) > Math.abs(deltaY)) {
+        if (!isDraggingDown && Math.abs(deltaX) > Math.abs(deltaY)) {
           return;
         }
 
@@ -4147,8 +4145,8 @@
             return;
           }
 
-          isDragging = true;
-          currentY = point.clientY;
+          isDraggingDown = true;
+          downCurrentY = point.clientY;
           fullPlayer.style.transition = 'none';
 
           const translateY = Math.max(0, deltaY);
@@ -4163,17 +4161,17 @@
         }
       }
 
-      function onEnd() {
-        if (startY === 0) return;
-        const deltaY = currentY - startY;
-        const duration = Math.max(Date.now() - startTime, 1);
+      function onDownEnd() {
+        if (downStartY === 0) return;
+        const deltaY = downCurrentY - downStartY;
+        const duration = Math.max(Date.now() - downStartTime, 1);
         const velocity = deltaY / duration;
 
-        startY = 0;
-        startX = 0;
+        downStartY = 0;
+        downStartX = 0;
 
-        if (!isDragging) return;
-        isDragging = false;
+        if (!isDraggingDown) return;
+        isDraggingDown = false;
 
         fullPlayer.style.transition = 'transform 0.38s cubic-bezier(0.2, 0.9, 0.25, 1), opacity 0.3s ease, border-radius 0.38s ease';
 
@@ -4193,26 +4191,134 @@
         }
       }
 
-      fullPlayer.addEventListener('touchstart', onStart, { passive: true });
-      fullPlayer.addEventListener('touchmove', onMove, { passive: false });
-      fullPlayer.addEventListener('touchend', onEnd, { passive: true });
-      fullPlayer.addEventListener('touchcancel', onEnd, { passive: true });
+      fullPlayer.addEventListener('touchstart', onDownStart, { passive: true });
+      fullPlayer.addEventListener('touchmove', onDownMove, { passive: false });
+      fullPlayer.addEventListener('touchend', onDownEnd, { passive: true });
+      fullPlayer.addEventListener('touchcancel', onDownEnd, { passive: true });
 
       let isMouseDown = false;
       fullPlayer.addEventListener('mousedown', (e) => {
         if (e.button !== 0) return;
         isMouseDown = true;
-        onStart(e);
+        onDownStart(e);
       });
       window.addEventListener('mousemove', (e) => {
-        if (isMouseDown) onMove(e);
+        if (isMouseDown) onDownMove(e);
       });
       window.addEventListener('mouseup', () => {
         if (isMouseDown) {
           isMouseDown = false;
-          onEnd();
+          onDownEnd();
         }
       });
+
+      // 2. SLIDE UP ON MINI PLAYER TO OPEN COVER SCREEN
+      if (!miniPlayer) return;
+      let upStartY = 0;
+      let upStartX = 0;
+      let upCurrentY = 0;
+      let isSlidingUp = false;
+      let upStartTime = 0;
+
+      function onMiniTouchStart(e) {
+        if (fullPlayer.classList.contains('open')) return;
+        if (!currentSong) return;
+        if (e.target.closest('#miniPlayBtn, #miniHeartBtn')) return;
+
+        const point = e.touches ? e.touches[0] : e;
+        upStartY = point.clientY;
+        upStartX = point.clientX;
+        upCurrentY = upStartY;
+        isSlidingUp = false;
+        upStartTime = Date.now();
+      }
+
+      function onMiniTouchMove(e) {
+        if (upStartY === 0) return;
+        const point = e.touches ? e.touches[0] : e;
+        const deltaY = upStartY - point.clientY; // positive when dragging up
+        const deltaX = point.clientX - upStartX;
+
+        if (!isSlidingUp && Math.abs(deltaX) > Math.abs(deltaY)) {
+          return;
+        }
+
+        if (deltaY > 8) {
+          if (!isSlidingUp) {
+            isSlidingUp = true;
+            // Prime full player for live dragging
+            fullPlayer.style.display = 'flex';
+            fullPlayer.style.transition = 'none';
+            fullPlayer.style.opacity = '1';
+            fullPlayer.style.pointerEvents = 'none';
+            // Sync background and artwork
+            if (currentSong && currentSong.thumbnail) {
+              const bgArtwork = document.getElementById('fullPlayerBgArtwork');
+              if (bgArtwork) {
+                bgArtwork.style.backgroundImage = `url("${currentSong.thumbnail}")`;
+                bgArtwork.classList.add('loaded');
+              }
+            }
+          }
+          upCurrentY = point.clientY;
+
+          const windowHeight = window.innerHeight;
+          const translateY = Math.max(0, windowHeight - deltaY);
+          const progress = Math.min(deltaY / (windowHeight * 0.75), 1);
+          const scale = 0.92 + (progress * 0.08);
+          const borderRadius = Math.max(0, (1 - progress) * 44);
+
+          fullPlayer.style.transform = `translateY(${translateY}px) scale(${scale})`;
+          fullPlayer.style.borderRadius = `${borderRadius}px`;
+
+          if (e.cancelable) e.preventDefault();
+        }
+      }
+
+      function onMiniTouchEnd() {
+        if (upStartY === 0) return;
+        const deltaY = upStartY - upCurrentY;
+        const duration = Math.max(Date.now() - upStartTime, 1);
+        const velocity = deltaY / duration;
+
+        upStartY = 0;
+        upStartX = 0;
+
+        if (!isSlidingUp) return;
+        isSlidingUp = false;
+        fullPlayer.style.pointerEvents = '';
+
+        fullPlayer.style.transition = 'transform 0.38s cubic-bezier(0.2, 0.9, 0.25, 1), opacity 0.3s ease, border-radius 0.38s ease';
+
+        // Snap open if dragged up > 80px or flick velocity > 0.3
+        if (deltaY > 80 || (deltaY > 30 && velocity > 0.3)) {
+          fullPlayer.style.transform = 'translateY(0) scale(1)';
+          fullPlayer.style.borderRadius = '0px';
+          fullPlayer.classList.add('open');
+          openFullscreenPlayer();
+          setTimeout(() => {
+            fullPlayer.style.transform = '';
+            fullPlayer.style.borderRadius = '';
+            fullPlayer.style.display = '';
+          }, 380);
+        } else {
+          // Snap back down to closed state
+          fullPlayer.style.transform = 'translateY(100%) scale(0.95)';
+          fullPlayer.style.borderRadius = '32px';
+          setTimeout(() => {
+            if (!fullPlayer.classList.contains('open')) {
+              fullPlayer.style.display = 'none';
+              fullPlayer.style.transform = '';
+              fullPlayer.style.borderRadius = '';
+            }
+          }, 380);
+        }
+      }
+
+      miniPlayer.addEventListener('touchstart', onMiniTouchStart, { passive: true });
+      miniPlayer.addEventListener('touchmove', onMiniTouchMove, { passive: false });
+      miniPlayer.addEventListener('touchend', onMiniTouchEnd, { passive: true });
+      miniPlayer.addEventListener('touchcancel', onMiniTouchEnd, { passive: true });
     }
 
     function quitApplication() {
@@ -4311,7 +4417,7 @@
     setupScrubberDrag();
     setupInfiniteScroll();
     setupPullToRefresh();
-    setupPlayerDragToDismiss();
+    setupPlayerGestures();
     renderContinueListening();
     renderRecentCarousel();
     renderMostListened();
