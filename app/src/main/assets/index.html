@@ -4147,6 +4147,9 @@
     function closeFullscreenPlayer() {
       const fullPlayer = document.getElementById('fullPlayer');
       const bottomNav = document.querySelector('.bottom-nav');
+      const miniPlayer = document.getElementById('miniPlayer');
+      const contentArea = document.querySelector('.content-area');
+      const topBar = document.querySelector('.top-bar');
       if (!fullPlayer) return;
       fullPlayer.style.transition = 'transform 0.42s cubic-bezier(0.19, 1, 0.22, 1), opacity 0.35s ease, border-radius 0.42s ease';
       fullPlayer.classList.remove('open');
@@ -4155,6 +4158,22 @@
       if (bottomNav) {
         bottomNav.style.transition = 'transform 0.38s cubic-bezier(0.19, 1, 0.22, 1)';
         bottomNav.style.transform = 'translateY(0)';
+      }
+      if (miniPlayer) {
+        miniPlayer.style.transition = 'transform 0.38s cubic-bezier(0.19, 1, 0.22, 1), opacity 0.3s ease';
+        miniPlayer.style.transform = 'translateY(0)';
+        miniPlayer.style.opacity = '1';
+      }
+      if (contentArea) {
+        contentArea.style.transition = 'filter 0.38s ease, transform 0.38s ease, opacity 0.38s ease';
+        contentArea.style.filter = '';
+        contentArea.style.transform = '';
+        contentArea.style.opacity = '';
+      }
+      if (topBar) {
+        topBar.style.transition = 'filter 0.38s ease, opacity 0.38s ease';
+        topBar.style.filter = '';
+        topBar.style.opacity = '';
       }
     }
 
@@ -4315,14 +4334,21 @@
 
         if (deltaY > 8) {
           const bottomNav = document.querySelector('.bottom-nav');
+          const contentArea = document.querySelector('.content-area');
+          const topBar = document.querySelector('.top-bar');
+
           if (!isSlidingUp) {
             isSlidingUp = true;
-            // Prime full player for live dragging
+            // Prime full player for live dragging with 3D perspective
             fullPlayer.style.display = 'flex';
             fullPlayer.style.transition = 'none';
             fullPlayer.style.opacity = '1';
             fullPlayer.style.pointerEvents = 'none';
             if (bottomNav) bottomNav.style.transition = 'none';
+            miniPlayer.style.transition = 'none';
+            if (contentArea) contentArea.style.transition = 'none';
+            if (topBar) topBar.style.transition = 'none';
+
             // Sync background and artwork
             if (currentSong && currentSong.thumbnail) {
               const bgArtwork = document.getElementById('fullPlayerBgArtwork');
@@ -4335,19 +4361,36 @@
           upCurrentY = point.clientY;
 
           const windowHeight = window.innerHeight;
-          // Phase 1: During first 65px of upward drag, slide bottom nav down offscreen first
+          const progress = Math.min(deltaY / (windowHeight * 0.75), 1);
+
+          // Phase 1: In the first 65px of upward drag, glide bottom nav & mini-player down offscreen
           const navDropProgress = Math.min(deltaY / 65, 1);
           if (bottomNav) {
-            bottomNav.style.transform = `translateY(${navDropProgress * 70}px)`;
+            bottomNav.style.transform = `translateY(${navDropProgress * 75}px)`;
+          }
+          miniPlayer.style.transform = `translateY(${navDropProgress * 85}px)`;
+          miniPlayer.style.opacity = `${Math.max(0, 1 - (navDropProgress * 1.2))}`;
+
+          // Live blur & 3D tilt of background content
+          const blurPx = progress * 14;
+          const bgScale = 1 - (progress * 0.05);
+          if (contentArea) {
+            contentArea.style.filter = `blur(${blurPx}px)`;
+            contentArea.style.transform = `scale(${bgScale})`;
+            contentArea.style.opacity = `${Math.max(0.35, 1 - (progress * 0.5))}`;
+          }
+          if (topBar) {
+            topBar.style.filter = `blur(${blurPx}px)`;
+            topBar.style.opacity = `${Math.max(0.4, 1 - (progress * 0.5))}`;
           }
 
-          // Phase 2: Full player follows finger and expands up smoothly
+          // Phase 2: Full player follows finger and blooms upward with 3D perspective
           const translateY = Math.max(0, windowHeight - deltaY);
-          const progress = Math.min(deltaY / (windowHeight * 0.75), 1);
-          const scale = 0.92 + (progress * 0.08);
+          const scale = 0.90 + (progress * 0.10);
+          const rotateX = Math.max(0, (1 - progress) * 8); // subtle 3D tilt
           const borderRadius = Math.max(0, (1 - progress) * 44);
 
-          fullPlayer.style.transform = `translateY(${translateY}px) scale(${scale})`;
+          fullPlayer.style.transform = `perspective(1000px) translateY(${translateY}px) rotateX(${rotateX}deg) scale(${scale})`;
           fullPlayer.style.borderRadius = `${borderRadius}px`;
 
           if (e.cancelable) e.preventDefault();
@@ -4368,8 +4411,14 @@
         fullPlayer.style.pointerEvents = '';
 
         const bottomNav = document.querySelector('.bottom-nav');
+        const contentArea = document.querySelector('.content-area');
+        const topBar = document.querySelector('.top-bar');
+
         fullPlayer.style.transition = 'transform 0.38s cubic-bezier(0.2, 0.9, 0.25, 1), opacity 0.3s ease, border-radius 0.38s ease';
         if (bottomNav) bottomNav.style.transition = 'transform 0.35s cubic-bezier(0.2, 0.9, 0.25, 1)';
+        miniPlayer.style.transition = 'transform 0.35s cubic-bezier(0.2, 0.9, 0.25, 1), opacity 0.28s ease';
+        if (contentArea) contentArea.style.transition = 'filter 0.35s ease, transform 0.35s ease, opacity 0.35s ease';
+        if (topBar) topBar.style.transition = 'filter 0.35s ease, opacity 0.35s ease';
 
         // Snap open if dragged up > 80px or flick velocity > 0.3
         if (deltaY > 80 || (deltaY > 30 && velocity > 0.3)) {
@@ -4377,6 +4426,17 @@
           fullPlayer.style.borderRadius = '0px';
           fullPlayer.classList.add('open');
           if (bottomNav) bottomNav.style.transform = 'translateY(100%)';
+          miniPlayer.style.transform = 'translateY(100px)';
+          miniPlayer.style.opacity = '0';
+          if (contentArea) {
+            contentArea.style.filter = 'blur(14px)';
+            contentArea.style.transform = 'scale(0.95)';
+            contentArea.style.opacity = '0.35';
+          }
+          if (topBar) {
+            topBar.style.filter = 'blur(14px)';
+            topBar.style.opacity = '0.4';
+          }
           openFullscreenPlayer();
           setTimeout(() => {
             fullPlayer.style.transform = '';
@@ -4388,6 +4448,17 @@
           fullPlayer.style.transform = 'translateY(100%) scale(0.95)';
           fullPlayer.style.borderRadius = '32px';
           if (bottomNav) bottomNav.style.transform = 'translateY(0)';
+          miniPlayer.style.transform = 'translateY(0)';
+          miniPlayer.style.opacity = '1';
+          if (contentArea) {
+            contentArea.style.filter = '';
+            contentArea.style.transform = '';
+            contentArea.style.opacity = '';
+          }
+          if (topBar) {
+            topBar.style.filter = '';
+            topBar.style.opacity = '';
+          }
           setTimeout(() => {
             if (!fullPlayer.classList.contains('open')) {
               fullPlayer.style.display = 'none';
