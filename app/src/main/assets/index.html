@@ -918,10 +918,10 @@
     /* Mini Player */
     .mini-player {
       position: absolute;
-      bottom: 52px;
+      bottom: 54px;
       left: 0;
       right: 0;
-      background: rgba(24, 24, 24, 0.97);
+      background: rgba(22, 22, 22, 0.95);
       backdrop-filter: blur(24px);
       -webkit-backdrop-filter: blur(24px);
       border-top-left-radius: 18px;
@@ -995,17 +995,20 @@
       flex-shrink: 0;
     }
 
-    /* Bottom Nav (Docked directly flush below Mini Player) */
+    /* Bottom Nav: Premium Frosted Glassmorphism with Subtle Emerald Glow & Active Indicator Pill */
     .bottom-nav {
       position: absolute;
       bottom: 0;
       left: 0;
       right: 0;
-      height: 52px;
-      padding: 0 8px;
+      height: 54px;
+      padding: 0 16px;
       padding-bottom: max(0px, env(safe-area-inset-bottom));
-      background: #121212;
-      border-top: none;
+      background: linear-gradient(180deg, rgba(26, 26, 26, 0.88) 0%, rgba(14, 14, 14, 0.98) 100%);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.5);
       border-left: none;
       border-right: none;
       border-bottom: none;
@@ -1020,19 +1023,38 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 2px;
-      padding: 4px 12px;
-      color: var(--spotify-subtext);
-      background: none;
+      gap: 3px;
+      padding: 5px 16px;
+      border-radius: 12px;
+      color: rgba(255, 255, 255, 0.55);
+      background: transparent;
       border: none;
       cursor: pointer;
       font-size: 10.5px;
       font-weight: 700;
-      transition: all 0.2s;
+      transition: all 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+      position: relative;
     }
-    .nav-btn i { font-size: 17px; }
-    .nav-btn:hover { color: var(--spotify-text); }
-    .nav-btn.active { color: var(--spotify-green); }
+    .nav-btn i {
+      font-size: 18px;
+      transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), color 0.25s ease;
+    }
+    .nav-btn:hover {
+      color: #ffffff;
+    }
+    .nav-btn.active {
+      color: #ffffff;
+      background: rgba(30, 215, 96, 0.12);
+    }
+    .nav-btn.active i {
+      color: var(--spotify-green);
+      transform: translateY(-1px) scale(1.1);
+      filter: drop-shadow(0 0 8px rgba(30, 215, 96, 0.6));
+    }
+    .nav-btn.active span {
+      color: #ffffff;
+      font-weight: 800;
+    }
 
     /* FULLSCREEN PLAYER WITH AMBIENT ARTWORK BACKGROUND */
     .full-player-overlay {
@@ -4457,6 +4479,8 @@
 
     function openFullscreenPlayer() {
       const fullPlayer = document.getElementById('fullPlayer');
+      fullPlayer.style.display = 'flex';
+      fullPlayer.style.pointerEvents = '';
       fullPlayer.style.transition = 'transform 0.48s cubic-bezier(0.19, 1, 0.22, 1), opacity 0.38s cubic-bezier(0.19, 1, 0.22, 1), border-radius 0.48s ease';
       fullPlayer.style.transform = '';
       fullPlayer.style.borderRadius = '';
@@ -4492,6 +4516,7 @@
       fullPlayer.classList.remove('open');
       fullPlayer.style.transform = '';
       fullPlayer.style.borderRadius = '';
+      fullPlayer.style.display = '';
       if (bottomNav) {
         bottomNav.style.transition = 'transform 0.38s cubic-bezier(0.19, 1, 0.22, 1)';
         bottomNav.style.transform = 'translateY(0)';
@@ -4798,7 +4823,7 @@
           }
           setTimeout(() => {
             if (!fullPlayer.classList.contains('open')) {
-              fullPlayer.style.display = 'none';
+              fullPlayer.style.display = '';
               fullPlayer.style.transform = '';
               fullPlayer.style.borderRadius = '';
             }
@@ -4843,8 +4868,10 @@
       }, 600);
     }
 
-    document.getElementById('miniOpenFull').addEventListener('click', openFullscreenPlayer);
-    document.getElementById('miniThumb').addEventListener('click', openFullscreenPlayer);
+    document.getElementById('miniPlayer').addEventListener('click', (e) => {
+      if (e.target.closest('#miniPlayBtn, #miniHeartBtn')) return;
+      openFullscreenPlayer();
+    });
     document.getElementById('closeFullPlayerBtn').addEventListener('click', closeFullscreenPlayer);
 
     // Init
