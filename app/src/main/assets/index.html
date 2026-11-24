@@ -991,7 +991,7 @@
       flex-shrink: 0;
     }
 
-    /* Bottom Nav: Floating Rounded Bar with Elevated Active Circle Pill (as per reference) */
+    /* Bottom Nav: Floating Rounded Bar with Elevated Active Circle Pill (Dark Emerald Spotify/ARocks Theme) */
     .bottom-nav {
       position: absolute;
       bottom: 10px;
@@ -1000,10 +1000,12 @@
       height: 60px;
       padding: 0 16px;
       padding-bottom: max(0px, env(safe-area-inset-bottom));
-      background: #ffffff;
+      background: rgba(22, 22, 26, 0.94);
+      backdrop-filter: blur(28px) saturate(1.8);
+      -webkit-backdrop-filter: blur(28px) saturate(1.8);
       border-radius: 24px;
-      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.4), 0 4px 12px rgba(0, 0, 0, 0.15);
-      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.1) inset;
+      border: 1px solid rgba(255, 255, 255, 0.12);
       display: flex;
       justify-content: space-around;
       align-items: center;
@@ -1016,7 +1018,7 @@
       justify-content: center;
       gap: 3px;
       padding: 4px 14px;
-      color: #8c8c9e;
+      color: rgba(255, 255, 255, 0.5);
       background: transparent;
       border: none;
       cursor: pointer;
@@ -1037,39 +1039,42 @@
     .nav-btn i {
       font-size: 18px;
       transition: transform 0.25s ease, color 0.25s ease;
-      color: #8c8c9e;
+      color: rgba(255, 255, 255, 0.5);
     }
     .nav-btn span {
-      transition: color 0.25s ease, font-weight 0.25s ease;
+      transition: color 0.25s ease, font-weight 0.25s ease, transform 0.25s ease;
       font-size: 10.5px;
+      color: rgba(255, 255, 255, 0.5);
     }
     .nav-btn:hover {
-      color: #4b4b5c;
+      color: #ffffff;
     }
-    .nav-btn:hover i {
-      color: #4b4b5c;
+    .nav-btn:hover i, .nav-btn:hover span {
+      color: #ffffff;
     }
 
-    /* Active State: Elevated Raised Circle with Glow and Purple Accent (matching reference image) */
+    /* Active State: Elevated Raised Circle with Glow and Emerald Accent */
     .nav-btn.active {
-      color: #7b2cbf;
+      color: var(--spotify-green);
     }
     .nav-btn.active .nav-icon-bubble {
       width: 44px;
       height: 44px;
-      background: #f4ecfd;
-      box-shadow: 0 8px 20px rgba(123, 44, 191, 0.25), 0 0 0 4px #ffffff;
+      background: #121212;
+      box-shadow: 0 8px 24px rgba(30, 215, 96, 0.35), 0 0 0 4px rgba(22, 22, 26, 0.98), 0 0 0 5px rgba(30, 215, 96, 0.4);
       transform: translateY(-16px);
       border-radius: 50%;
     }
     .nav-btn.active i {
-      color: #7b2cbf;
+      color: var(--spotify-green);
       font-size: 20px;
+      filter: drop-shadow(0 0 8px rgba(30, 215, 96, 0.8));
     }
     .nav-btn.active span {
-      color: #7b2cbf;
+      color: var(--spotify-green);
       font-weight: 800;
       transform: translateY(-6px);
+      text-shadow: 0 0 10px rgba(30, 215, 96, 0.4);
     }
 
     /* FULLSCREEN PLAYER WITH AMBIENT ARTWORK BACKGROUND */
