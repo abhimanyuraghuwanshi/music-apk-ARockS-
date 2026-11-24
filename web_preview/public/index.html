@@ -236,7 +236,7 @@
     .content-area {
       flex: 1;
       overflow-y: auto;
-      padding-bottom: 140px;
+      padding-bottom: 160px;
       scroll-behavior: smooth;
       position: relative;
     }
@@ -251,8 +251,8 @@
       display: none;
       padding: 16px 20px;
       opacity: 0;
-      transform: translateY(18px) scale(0.985);
-      transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1), transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      transform: translateY(12px) scale(0.99);
+      transition: opacity 0.28s cubic-bezier(0.2, 0.9, 0.3, 1), transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1);
       will-change: transform, opacity;
       position: relative;
     }
@@ -260,6 +260,32 @@
       display: block;
       opacity: 1;
       transform: translateY(0) scale(1);
+    }
+    .view-panel.slide-in-right {
+      animation: pageSlideInRight 0.32s cubic-bezier(0.2, 0.9, 0.25, 1) forwards;
+    }
+    .view-panel.slide-in-left {
+      animation: pageSlideInLeft 0.32s cubic-bezier(0.2, 0.9, 0.25, 1) forwards;
+    }
+    @keyframes pageSlideInRight {
+      0% {
+        opacity: 0;
+        transform: translateX(24px) scale(0.985);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+      }
+    }
+    @keyframes pageSlideInLeft {
+      0% {
+        opacity: 0;
+        transform: translateX(-24px) scale(0.985);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+      }
     }
 
     .library-sub-panel {
@@ -918,7 +944,7 @@
     /* Mini Player */
     .mini-player {
       position: absolute;
-      bottom: 74px;
+      bottom: 82px;
       left: 12px;
       right: 12px;
       background: rgba(22, 22, 26, 0.96);
@@ -932,7 +958,7 @@
       gap: 12px;
       cursor: pointer;
       z-index: 20;
-      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.7);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
       transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.25, 1), opacity 0.25s ease;
       overflow: hidden;
     }
@@ -1065,13 +1091,13 @@
       color: var(--spotify-green);
     }
     .nav-btn.active .nav-icon-bubble {
-      width: 44px;
-      height: 44px;
+      width: 42px;
+      height: 42px;
       background: #101010;
-      box-shadow: 0 10px 26px rgba(30, 215, 96, 0.4), 
-                  0 0 0 4px rgba(22, 22, 26, 0.98), 
-                  0 0 0 5.5px rgba(30, 215, 96, 0.45);
-      transform: translateY(-16px);
+      box-shadow: 0 8px 22px rgba(30, 215, 96, 0.4), 
+                  0 0 0 3.5px rgba(22, 22, 26, 0.98), 
+                  0 0 0 5px rgba(30, 215, 96, 0.45);
+      transform: translateY(-13px);
       border-radius: 50%;
       animation: bubblePop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
@@ -1080,10 +1106,10 @@
         transform: translateY(0) scale(0.8);
       }
       60% {
-        transform: translateY(-20px) scale(1.12);
+        transform: translateY(-16px) scale(1.1);
       }
       100% {
-        transform: translateY(-16px) scale(1);
+        transform: translateY(-13px) scale(1);
       }
     }
     .nav-btn.active i {
@@ -4501,31 +4527,41 @@
       }
     }
 
-    // --- Navigation with Smooth Page Cross-fade & Slide ---
+    // --- Navigation with Smooth Page Cross-fade & Directional Slide ---
+    const tabOrder = ['viewHome', 'viewSearch', 'viewLibrary'];
     document.querySelectorAll('.nav-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         if (btn.classList.contains('active')) return;
+
+        const currentActiveBtn = document.querySelector('.nav-btn.active');
+        const prevViewId = currentActiveBtn ? currentActiveBtn.dataset.view : 'viewHome';
+        const targetViewId = btn.dataset.view;
 
         document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
 
         const activePanel = document.querySelector('.view-panel.active');
-        const viewId = btn.dataset.view;
-        const targetView = document.getElementById(viewId);
+        const targetView = document.getElementById(targetViewId);
+
+        const prevIndex = tabOrder.indexOf(prevViewId);
+        const targetIndex = tabOrder.indexOf(targetViewId);
+        const isForward = targetIndex > prevIndex;
 
         if (activePanel && activePanel !== targetView) {
-          activePanel.classList.remove('active');
+          activePanel.classList.remove('active', 'slide-in-right', 'slide-in-left');
         }
 
-        targetView.classList.add('active');
+        targetView.classList.remove('slide-in-right', 'slide-in-left');
+        void targetView.offsetWidth; // Trigger reflow to restart animation
+        targetView.classList.add('active', isForward ? 'slide-in-right' : 'slide-in-left');
         closePlaylistDetail();
 
-        if (viewId === 'viewLibrary') {
+        if (targetViewId === 'viewLibrary') {
           switchLibrarySubTab('subPlaylists');
           renderPlaylists();
           renderFavorites();
           renderHistory();
-        } else if (viewId === 'viewSearch') {
+        } else if (targetViewId === 'viewSearch') {
           if (!searchInput.value.trim()) renderSearchHistory();
         }
       });
