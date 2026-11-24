@@ -47,7 +47,9 @@
       max-width: 480px;
       height: 95vh;
       max-height: 960px;
-      background: var(--spotify-bg);
+      background: radial-gradient(circle at 15% 15%, rgba(30, 215, 96, 0.08) 0%, transparent 45%),
+                  radial-gradient(circle at 85% 75%, rgba(138, 43, 226, 0.06) 0%, transparent 50%),
+                  linear-gradient(180deg, #131418 0%, #0d0e12 100%);
       border-radius: 36px;
       border: 1px solid var(--spotify-border);
       box-shadow: 0 30px 80px rgba(0, 0, 0, 0.95), 0 0 40px rgba(30, 215, 96, 0.12);
@@ -63,7 +65,7 @@
       body {
         align-items: flex-start;
         height: 100%;
-        background: var(--spotify-bg);
+        background: #0d0e12;
       }
       .app-container {
         max-width: 100%;
@@ -72,6 +74,9 @@
         border-radius: 0;
         border: none;
         box-shadow: none;
+        background: radial-gradient(circle at 15% 15%, rgba(30, 215, 96, 0.08) 0%, transparent 45%),
+                    radial-gradient(circle at 85% 75%, rgba(138, 43, 226, 0.06) 0%, transparent 50%),
+                    linear-gradient(180deg, #131418 0%, #0d0e12 100%);
       }
       /* Remove side gutters on mobile so search & library lists use entire screen width */
       .view-panel {
@@ -105,26 +110,31 @@
       content: none !important;
     }
 
-    /* Toast */
+    /* Toast Popup: Responsive, Clean & Compact */
     .toast-msg {
       position: absolute;
-      top: 16px;
+      top: 14px;
       left: 50%;
       transform: translateX(-50%) translateY(-60px);
       background: var(--spotify-green);
       color: #000000;
       font-weight: 700;
-      font-size: 13px;
-      padding: 10px 20px;
+      font-size: 12.5px;
+      padding: 8px 18px;
       border-radius: var(--radius-full);
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-      z-index: 500;
+      z-index: 9999;
       opacity: 0;
-      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-      display: flex;
+      transition: all 0.28s cubic-bezier(0.2, 0.95, 0.3, 1);
+      display: inline-flex;
       align-items: center;
-      gap: 8px;
+      justify-content: center;
+      text-align: center;
       pointer-events: none;
+      max-width: 85%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .toast-msg.show {
       transform: translateX(-50%) translateY(0);
@@ -260,15 +270,15 @@
       transform: translateX(0) scale(1);
     }
     .view-panel.slide-in-right {
-      animation: pageSlideInRight 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: pageSlideInRight 0.52s cubic-bezier(0.2, 0.95, 0.3, 1) forwards;
     }
     .view-panel.slide-in-left {
-      animation: pageSlideInLeft 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: pageSlideInLeft 0.52s cubic-bezier(0.2, 0.95, 0.3, 1) forwards;
     }
     @keyframes pageSlideInRight {
       0% {
         opacity: 0;
-        transform: translateX(65px) scale(0.96);
+        transform: translateX(75px) scale(0.95);
       }
       100% {
         opacity: 1;
@@ -278,7 +288,7 @@
     @keyframes pageSlideInLeft {
       0% {
         opacity: 0;
-        transform: translateX(-65px) scale(0.96);
+        transform: translateX(-75px) scale(0.95);
       }
       100% {
         opacity: 1;
@@ -288,73 +298,127 @@
 
     .library-sub-panel {
       opacity: 0;
-      transform: translateY(14px);
-      transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1), transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      display: none;
       will-change: transform, opacity;
     }
     .library-sub-panel.active-sub {
       display: block !important;
       opacity: 1;
-      transform: translateY(0);
+      transform: translateX(0) scale(1);
+    }
+    .library-sub-panel.slide-in-right {
+      animation: subTabSlideInRight 0.42s cubic-bezier(0.2, 0.95, 0.3, 1) forwards;
+    }
+    .library-sub-panel.slide-in-left {
+      animation: subTabSlideInLeft 0.42s cubic-bezier(0.2, 0.95, 0.3, 1) forwards;
+    }
+    @keyframes subTabSlideInRight {
+      0% {
+        opacity: 0;
+        transform: translateX(45px) scale(0.97);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+      }
+    }
+    @keyframes subTabSlideInLeft {
+      0% {
+        opacity: 0;
+        transform: translateX(-45px) scale(0.97);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+      }
     }
 
-    /* Continue Listening */
+    /* Sleek Compact Glass Hero: Continue Listening */
     .continue-listen-box {
-      background: linear-gradient(135deg, #242424 0%, #1a1a1a 100%);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: var(--radius-lg);
-      padding: 14px;
+      position: relative;
+      background: rgba(18, 19, 24, 0.7);
+      backdrop-filter: blur(24px) saturate(1.8);
+      -webkit-backdrop-filter: blur(24px) saturate(1.8);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 10px 14px;
       display: flex;
       align-items: center;
-      gap: 14px;
-      margin-bottom: 22px;
+      gap: 12px;
+      margin-bottom: 20px;
       cursor: pointer;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
-      transition: all 0.25s ease;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+      transition: all 0.28s cubic-bezier(0.2, 0.9, 0.3, 1);
       width: 100%;
+      overflow: hidden;
+    }
+    .continue-hero-bg {
+      position: absolute;
+      inset: -20px;
+      background-size: cover;
+      background-position: center;
+      filter: blur(30px) saturate(2);
+      -webkit-filter: blur(30px) saturate(2);
+      opacity: 0.22;
+      pointer-events: none;
+      z-index: 0;
     }
     .continue-listen-box:hover {
-      background: #2a2a2a;
+      background: rgba(28, 29, 36, 0.85);
       transform: translateY(-2px);
-      border-color: rgba(30, 215, 96, 0.3);
+      border-color: rgba(30, 215, 96, 0.38);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.6), 0 0 20px rgba(30, 215, 96, 0.15);
+    }
+    .continue-thumb-wrap {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      z-index: 1;
     }
     .continue-thumb {
-      width: 52px;
-      height: 52px;
-      border-radius: var(--radius-md);
+      width: 100%;
+      height: 100%;
+      border-radius: 8px;
       object-fit: cover;
-      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
     }
     .continue-meta {
       flex: 1;
       min-width: 0;
+      position: relative;
+      z-index: 1;
     }
     .continue-tag {
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 800;
       color: var(--spotify-green);
-      letter-spacing: 0.6px;
+      letter-spacing: 0.8px;
       text-transform: uppercase;
-      margin-bottom: 3px;
+      margin-bottom: 2px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
     }
     .continue-title {
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 700;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      margin-bottom: 2px;
+      color: #ffffff;
     }
     .continue-artist {
-      font-size: 12px;
+      font-size: 11px;
       color: var(--spotify-subtext);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      margin-top: 1px;
     }
     .continue-play-circle {
-      width: 40px;
-      height: 40px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
       background: var(--spotify-green);
       color: #000000;
@@ -362,10 +426,16 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 16px;
+      font-size: 13px;
       cursor: pointer;
       flex-shrink: 0;
-      box-shadow: 0 4px 16px rgba(30, 215, 96, 0.4);
+      box-shadow: 0 4px 14px rgba(30, 215, 96, 0.4);
+      position: relative;
+      z-index: 1;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .continue-listen-box:hover .continue-play-circle {
+      transform: scale(1.08);
     }
 
     /* Headers */
@@ -436,25 +506,16 @@
       gap: 14px;
       overflow-x: auto;
       scroll-snap-type: x mandatory;
-      padding: 4px 2px 14px 2px;
+      padding: 4px 2px 10px 2px;
       margin-bottom: 8px;
       -webkit-overflow-scrolling: touch;
+      scrollbar-width: none; /* Hide scrollbar on Firefox */
+      -ms-overflow-style: none; /* Hide scrollbar on IE/Edge */
     }
     .horizontal-carousel::-webkit-scrollbar {
-      height: 5px;
-      display: block;
-    }
-    .horizontal-carousel::-webkit-scrollbar-track {
-      background: rgba(255, 255, 255, 0.08);
-      border-radius: var(--radius-full);
-      margin: 0 4px;
-    }
-    .horizontal-carousel::-webkit-scrollbar-thumb {
-      background: rgba(30, 215, 96, 0.45);
-      border-radius: var(--radius-full);
-    }
-    .horizontal-carousel::-webkit-scrollbar-thumb:hover {
-      background: var(--spotify-green);
+      display: none; /* Hide slider bar from UI across WebKit/Blink/Chrome */
+      width: 0;
+      height: 0;
     }
 
     .spotify-card {
@@ -462,17 +523,17 @@
       min-width: 124px;
       max-width: 146px;
       scroll-snap-align: start;
-      background: rgba(30, 30, 30, 0.65);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-radius: 12px;
+      background: rgba(26, 26, 32, 0.6);
+      backdrop-filter: blur(20px) saturate(1.6);
+      -webkit-backdrop-filter: blur(20px) saturate(1.6);
+      border-radius: 6px; /* Edgy, sharp modern corners */
       padding: 0 0 8px 0;
       cursor: pointer;
       position: relative;
-      transition: all 0.25s ease;
+      transition: all 0.25s cubic-bezier(0.2, 0.9, 0.3, 1);
       overflow: hidden;
       border: 1px solid rgba(255, 255, 255, 0.1);
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
     }
     /* Skeleton Shimmer Loading Placeholder for consistent UI on launch */
     .skeleton-card {
@@ -831,12 +892,19 @@
       position: absolute;
       right: 14px;
       top: 50%;
-      transform: translateY(-50%);
+      transform: translateY(-50%) scale(0.85);
       background: none;
       border: none;
       color: var(--spotify-subtext);
       cursor: pointer;
       display: none;
+      opacity: 0;
+      transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1), color 0.2s;
+    }
+    .search-clear.visible {
+      display: block;
+      opacity: 1;
+      transform: translateY(-50%) scale(1);
     }
 
     .recent-searches-box {
@@ -939,13 +1007,13 @@
       100% { height: 16px; }
     }
 
-    /* Mini Player: Floating rounded dock above floating nav bar */
+    /* Mini Player: Docked directly above bottom nav with a slight 4px breathing gap */
     .mini-player {
       position: absolute;
-      bottom: 74px;
+      bottom: 70px;
       left: 14px;
       right: 14px;
-      background: rgba(22, 22, 26, 0.96);
+      background: rgba(22, 22, 26, 0.95);
       backdrop-filter: blur(28px) saturate(1.8);
       -webkit-backdrop-filter: blur(28px) saturate(1.8);
       border-radius: 18px;
@@ -956,7 +1024,7 @@
       gap: 12px;
       cursor: pointer;
       z-index: 20;
-      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.75);
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.08) inset;
       transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.25, 1), opacity 0.25s ease;
       overflow: hidden;
     }
@@ -1024,10 +1092,10 @@
       height: 54px;
       padding: 0 12px;
       padding-bottom: max(0px, env(safe-area-inset-bottom));
-      background: rgba(22, 22, 26, 0.94);
+      background: rgba(22, 22, 26, 0.95);
       backdrop-filter: blur(28px) saturate(1.8);
       -webkit-backdrop-filter: blur(28px) saturate(1.8);
-      border-radius: 24px;
+      border-radius: 20px;
       border: 1px solid rgba(255, 255, 255, 0.12);
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.08) inset;
       display: flex;
@@ -1051,7 +1119,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition: transform 0.48s cubic-bezier(0.25, 1.4, 0.5, 1);
       will-change: transform;
     }
     .nav-bubble-core {
@@ -1061,7 +1129,7 @@
       background: #111114;
       border: 1.5px solid rgba(30, 215, 96, 0.65);
       box-shadow: 0 4px 18px rgba(30, 215, 96, 0.45), 0 0 14px rgba(30, 215, 96, 0.25) inset;
-      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition: transform 0.38s cubic-bezier(0.25, 1.4, 0.5, 1);
     }
     .nav-sliding-bubble.shifting .nav-bubble-core {
       transform: scale(0.9, 1.15); /* Subtle elastic squish while gliding */
@@ -1511,7 +1579,7 @@
       padding: 10px 12px;
       border-radius: var(--radius-md);
       cursor: grab;
-      transition: all 0.2s ease;
+      transition: transform 0.28s cubic-bezier(0.2, 0.95, 0.3, 1), background 0.2s ease, opacity 0.2s ease;
       user-select: none;
       width: 100%;
       box-sizing: border-box;
@@ -1520,7 +1588,6 @@
     .queue-item:active { cursor: grabbing; }
     .queue-item:hover {
       background: var(--spotify-card-hover);
-      transform: translateX(3px);
     }
     .queue-item.played {
       opacity: 0.75;
@@ -1540,20 +1607,52 @@
       font-weight: 700;
     }
     .queue-item.dragging {
-      opacity: 0.4;
-      background: var(--spotify-card-hover);
-      border-color: var(--spotify-green);
+      opacity: 0.25;
+      background: transparent;
+      border: 1.5px dashed rgba(255, 255, 255, 0.25);
     }
-    .queue-item.drag-over {
+    .queue-floating-ghost {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 100%;
+      box-sizing: border-box;
+      pointer-events: none;
+      z-index: 99999;
+      display: flex;
+      align-items: center;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: rgba(28, 28, 36, 0.94);
+      backdrop-filter: blur(28px) saturate(1.8);
+      -webkit-backdrop-filter: blur(28px) saturate(1.8);
+      border: 1.5px solid var(--spotify-green);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.8), 0 0 20px rgba(30, 215, 96, 0.35);
+      transform: translate3d(0, 0, 0) scale(1.03);
+      will-change: transform;
+    }
+    .queue-item.shift-down {
+      transform: translateY(58px);
+    }
+    .queue-item.shift-up {
+      transform: translateY(-58px);
+    }
+    .queue-item.drag-over-indicator {
       border-top: 2px solid var(--spotify-green);
+      box-shadow: 0 -4px 12px rgba(30, 215, 96, 0.3);
     }
     .drag-handle {
       color: var(--spotify-subtext);
-      font-size: 14px;
+      font-size: 15px;
       margin-right: 12px;
       cursor: grab;
-      padding: 4px;
+      padding: 8px 6px;
+      touch-action: none;
       flex-shrink: 0;
+      transition: color 0.2s;
+    }
+    .queue-item:hover .drag-handle, .drag-handle:active {
+      color: #ffffff;
     }
     .queue-thumb {
       width: 50px;
@@ -1807,24 +1906,27 @@
       margin-bottom: 24px;
     }
     .playlist-card {
-      background: var(--spotify-card);
-      border-radius: var(--radius-md);
+      background: rgba(26, 26, 32, 0.65);
+      backdrop-filter: blur(20px) saturate(1.6);
+      -webkit-backdrop-filter: blur(20px) saturate(1.6);
+      border-radius: 6px;
       padding: 12px;
       cursor: pointer;
       position: relative;
-      border: 1px solid transparent;
-      transition: all 0.2s ease;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+      transition: all 0.25s cubic-bezier(0.2, 0.9, 0.3, 1);
     }
     .playlist-card:hover {
-      background: var(--spotify-card-hover);
+      background: rgba(40, 41, 50, 0.85);
       transform: translateY(-3px);
-      border-color: rgba(255, 255, 255, 0.1);
+      border-color: rgba(30, 215, 96, 0.35);
     }
     .playlist-card-icon {
       width: 100%;
       padding-top: 100%;
       background: linear-gradient(135deg, #2b3a4a, #1a2530);
-      border-radius: var(--radius-sm);
+      border-radius: 4px;
       position: relative;
       margin-bottom: 8px;
       overflow: hidden;
@@ -2017,11 +2119,13 @@
       inset: 0;
       background: rgba(0, 0, 0, 0.85);
       backdrop-filter: blur(10px);
-      z-index: 200;
+      z-index: 500;
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 16px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
     }
     .modal-overlay.active { display: flex; }
     .modal-dialog {
@@ -2171,44 +2275,111 @@
       color: var(--spotify-green);
     }
 
-    /* Sleep Timer Modal Options */
-    .sleep-timer-options {
+    /* Sleep Timer Interactive Modal */
+    .sleep-modal-dialog {
+      background: rgba(22, 22, 28, 0.95);
+      backdrop-filter: blur(28px) saturate(1.8);
+      -webkit-backdrop-filter: blur(28px) saturate(1.8);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 20px;
+      padding: 20px 18px 16px 18px;
+      width: 100%;
+      max-width: 330px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+      transform: scale(0.92);
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-sizing: border-box;
+      margin: auto;
+    }
+    .modal-overlay.active .sleep-modal-dialog {
+      transform: scale(1);
+    }
+    .sleep-timer-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0 10px 0;
+    }
+    .sleep-pill-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 10px 4px;
+      color: #ffffff;
+      cursor: pointer;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-    }
-    .sleep-option-btn {
-      width: 100%;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: var(--radius-md);
-      padding: 11px 16px;
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 600;
-      display: flex;
       align-items: center;
-      justify-content: space-between;
-      cursor: pointer;
-      transition: all 0.2s ease;
+      justify-content: center;
+      gap: 2px;
+      transition: all 0.22s cubic-bezier(0.2, 0.9, 0.3, 1);
+      user-select: none;
     }
-    .sleep-option-btn:hover {
-      background: rgba(30, 215, 96, 0.15);
-      border-color: rgba(30, 215, 96, 0.4);
+    .sleep-pill-btn .pill-time {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+    .sleep-pill-btn .pill-unit {
+      font-size: 10px;
+      color: var(--spotify-subtext);
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+    .sleep-pill-btn:hover {
+      background: rgba(30, 215, 96, 0.18);
+      border-color: rgba(30, 215, 96, 0.5);
+      color: var(--spotify-green);
+      transform: translateY(-2px);
+    }
+    .sleep-pill-btn:hover .pill-unit {
       color: var(--spotify-green);
     }
-    .sleep-option-btn.selected {
-      background: rgba(30, 215, 96, 0.2);
+    .sleep-pill-btn.active-timer {
+      background: rgba(30, 215, 96, 0.25);
       border-color: var(--spotify-green);
       color: var(--spotify-green);
+      box-shadow: 0 4px 16px rgba(30, 215, 96, 0.35);
+    }
+    .sleep-pill-btn.active-timer .pill-unit {
+      color: var(--spotify-green);
+    }
+    .sleep-active-banner {
+      background: rgba(30, 215, 96, 0.1);
+      border: 1px solid rgba(30, 215, 96, 0.3);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--spotify-green);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 6px;
     }
     .cancel-timer-btn {
-      border-color: rgba(255, 85, 85, 0.3) !important;
-      background: rgba(255, 85, 85, 0.08) !important;
+      width: 100%;
+      border: 1px solid rgba(255, 85, 85, 0.3) !important;
+      background: rgba(255, 85, 85, 0.1) !important;
+      border-radius: 12px;
+      padding: 9px 12px;
+      color: #ff5555;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
       margin-top: 4px;
     }
     .cancel-timer-btn:hover {
-      background: rgba(255, 85, 85, 0.18) !important;
+      background: rgba(255, 85, 85, 0.22) !important;
+      border-color: #ff5555 !important;
     }
     #fullSleepTimerBtn.active {
       color: var(--spotify-green) !important;
@@ -2228,10 +2399,9 @@
 <body>
 
   <div class="app-container" id="appFrame">
-    <!-- Toast Popup Notification -->
+    <!-- Toast Popup Notification (No icon, compact clean text) -->
     <div class="toast-msg" id="toastMsg">
-      <i class="fa-solid fa-forward"></i>
-      <span id="toastText">Playing Next!</span>
+      <span id="toastText">Playing Next</span>
     </div>
 
     <!-- Top Bar with Tooltips -->
@@ -2285,17 +2455,7 @@
           <div class="spotify-card skeleton-card"><div class="skeleton-box skeleton-img"></div><div class="skeleton-box skeleton-line title"></div><div class="skeleton-box skeleton-line artist"></div></div>
         </div>
 
-        <!-- 3. FEATURED THIS WEEK -->
-        <div class="section-header">
-          <h2>Featured This Week</h2>
-        </div>
-        <div class="horizontal-carousel" id="carouselFeatured">
-          <div class="spotify-card skeleton-card"><div class="skeleton-box skeleton-img"></div><div class="skeleton-box skeleton-line title"></div><div class="skeleton-box skeleton-line artist"></div></div>
-          <div class="spotify-card skeleton-card"><div class="skeleton-box skeleton-img"></div><div class="skeleton-box skeleton-line title"></div><div class="skeleton-box skeleton-line artist"></div></div>
-          <div class="spotify-card skeleton-card"><div class="skeleton-box skeleton-img"></div><div class="skeleton-box skeleton-line title"></div><div class="skeleton-box skeleton-line artist"></div></div>
-        </div>
-
-        <!-- 4. POPULAR HINDI -->
+        <!-- 3. POPULAR HINDI -->
         <div class="section-header">
           <h2>Popular Hindi</h2>
         </div>
@@ -2305,11 +2465,21 @@
           <div class="spotify-card skeleton-card"><div class="skeleton-box skeleton-img"></div><div class="skeleton-box skeleton-line title"></div><div class="skeleton-box skeleton-line artist"></div></div>
         </div>
 
-        <!-- 5. POPULAR ENGLISH -->
+        <!-- 4. POPULAR ENGLISH -->
         <div class="section-header">
           <h2>Popular English</h2>
         </div>
         <div class="horizontal-carousel" id="carouselEnglish">
+          <div class="spotify-card skeleton-card"><div class="skeleton-box skeleton-img"></div><div class="skeleton-box skeleton-line title"></div><div class="skeleton-box skeleton-line artist"></div></div>
+          <div class="spotify-card skeleton-card"><div class="skeleton-box skeleton-img"></div><div class="skeleton-box skeleton-line title"></div><div class="skeleton-box skeleton-line artist"></div></div>
+          <div class="spotify-card skeleton-card"><div class="skeleton-box skeleton-img"></div><div class="skeleton-box skeleton-line title"></div><div class="skeleton-box skeleton-line artist"></div></div>
+        </div>
+
+        <!-- 5. TRENDING PUNJABI -->
+        <div class="section-header">
+          <h2>Trending Punjabi</h2>
+        </div>
+        <div class="horizontal-carousel" id="carouselPunjabi">
           <div class="spotify-card skeleton-card"><div class="skeleton-box skeleton-img"></div><div class="skeleton-box skeleton-line title"></div><div class="skeleton-box skeleton-line artist"></div></div>
           <div class="spotify-card skeleton-card"><div class="skeleton-box skeleton-img"></div><div class="skeleton-box skeleton-line title"></div><div class="skeleton-box skeleton-line artist"></div></div>
           <div class="spotify-card skeleton-card"><div class="skeleton-box skeleton-img"></div><div class="skeleton-box skeleton-line title"></div><div class="skeleton-box skeleton-line artist"></div></div>
@@ -2563,7 +2733,7 @@
       <!-- Options Row -->
       <div class="now-playing-options-bar">
         <button class="option-chip-btn active" id="nowPlayingAutoplayBtn" onclick="toggleAutoplay()">
-          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <i class="fa-solid fa-play"></i>
           <span id="autoplayStatusText">Autoplay: ON</span>
         </button>
         <button class="option-chip-btn stop-btn" onclick="stopAndDismissPlayback()">
@@ -2612,44 +2782,64 @@
 
     <!-- MODAL: Sleep Timer -->
     <div class="modal-overlay" id="sleepTimerModal">
-      <div class="modal-dialog" style="max-width: 330px; text-align: center;">
-        <div style="width: 48px; height: 48px; border-radius: 50%; background: rgba(30, 215, 96, 0.15); color: var(--spotify-green); display: inline-flex; align-items: center; justify-content: center; font-size: 22px; margin: 0 auto 12px auto;">
-          <i class="fa-solid fa-moon"></i>
-        </div>
-        <div class="modal-title" style="margin-bottom: 4px;">Sleep Timer</div>
-        <p style="font-size: 12px; color: var(--spotify-subtext); margin-bottom: 16px;">
-          Select duration after which playback will turn off and app will auto-terminate.
+      <div class="sleep-modal-dialog">
+        <div class="modal-title" style="margin-bottom: 4px; font-size: 19px; font-weight: 800;">Sleep Timer</div>
+        <p style="font-size: 12px; color: var(--spotify-subtext); margin-bottom: 12px; line-height: 1.4;">
+          Playback stops and app closes automatically when time expires.
         </p>
 
-        <div class="sleep-timer-options" id="sleepTimerOptions">
-          <button class="sleep-option-btn" onclick="setSleepTimer(5)">
-            <span>5 Minutes</span>
-            <i class="fa-solid fa-clock"></i>
+        <!-- Active Countdown Status Banner -->
+        <div class="sleep-active-banner" id="sleepActiveBanner" style="display: none;">
+          <i class="fa-solid fa-hourglass-half"></i>
+          <span id="sleepActiveCountdownText">Timer active: 00:00 remaining</span>
+        </div>
+
+        <div class="sleep-timer-grid" id="sleepTimerOptions">
+          <button class="sleep-pill-btn" onclick="setSleepTimer(5)" data-mins="5">
+            <span class="pill-time">5</span>
+            <span class="pill-unit">Mins</span>
           </button>
-          <button class="sleep-option-btn" onclick="setSleepTimer(10)">
-            <span>10 Minutes</span>
-            <i class="fa-solid fa-clock"></i>
+          <button class="sleep-pill-btn" onclick="setSleepTimer(10)" data-mins="10">
+            <span class="pill-time">10</span>
+            <span class="pill-unit">Mins</span>
           </button>
-          <button class="sleep-option-btn" onclick="setSleepTimer(15)">
-            <span>15 Minutes</span>
-            <i class="fa-solid fa-clock"></i>
+          <button class="sleep-pill-btn" onclick="setSleepTimer(15)" data-mins="15">
+            <span class="pill-time">15</span>
+            <span class="pill-unit">Mins</span>
           </button>
-          <button class="sleep-option-btn" onclick="setSleepTimer(20)">
-            <span>20 Minutes</span>
-            <i class="fa-solid fa-clock"></i>
+          <button class="sleep-pill-btn" onclick="setSleepTimer(20)" data-mins="20">
+            <span class="pill-time">20</span>
+            <span class="pill-unit">Mins</span>
           </button>
-          <button class="sleep-option-btn" onclick="setSleepTimer(30)">
-            <span>30 Minutes</span>
-            <i class="fa-solid fa-clock"></i>
+          <button class="sleep-pill-btn" onclick="setSleepTimer(30)" data-mins="30">
+            <span class="pill-time">30</span>
+            <span class="pill-unit">Mins</span>
           </button>
-          <button class="sleep-option-btn cancel-timer-btn" id="cancelSleepTimerBtn" onclick="cancelSleepTimer()" style="display: none;">
-            <span style="color: #ff5555;">Turn Off Timer</span>
-            <i class="fa-solid fa-xmark" style="color: #ff5555;"></i>
+          <button class="sleep-pill-btn" onclick="setSleepTimer(45)" data-mins="45">
+            <span class="pill-time">45</span>
+            <span class="pill-unit">Mins</span>
+          </button>
+          <button class="sleep-pill-btn" onclick="setSleepTimer(60)" data-mins="60">
+            <span class="pill-time">60</span>
+            <span class="pill-unit">Mins</span>
+          </button>
+          <button class="sleep-pill-btn" onclick="setSleepTimer(90)" data-mins="90">
+            <span class="pill-time">90</span>
+            <span class="pill-unit">Mins</span>
+          </button>
+          <button class="sleep-pill-btn" onclick="setSleepTimer(120)" data-mins="120">
+            <span class="pill-time">120</span>
+            <span class="pill-unit">Mins</span>
           </button>
         </div>
 
+        <button class="cancel-timer-btn" id="cancelSleepTimerBtn" onclick="cancelSleepTimer()" style="display: none;">
+          <i class="fa-solid fa-circle-xmark"></i>
+          <span>Turn Off Timer</span>
+        </button>
+
         <div class="modal-actions" style="margin-top: 14px;">
-          <button class="modal-btn modal-btn-cancel" style="width: 100%;" onclick="closeModal('sleepTimerModal')">Cancel</button>
+          <button class="modal-btn modal-btn-cancel" style="width: 100%; border-radius: 12px; padding: 10px;" onclick="closeModal('sleepTimerModal')">Cancel</button>
         </div>
       </div>
     </div>
@@ -2929,7 +3119,7 @@
     function setAsPlayNext(song) {
       if (!currentSong) {
         playSong(song, true);
-        showToast(`Playing now: ${song.title.slice(0, 24)}...`);
+        showToast('Playing now');
         return;
       }
       const insertAt = queueIndex + 1;
@@ -2937,7 +3127,7 @@
       queue.splice(insertAt, 0, song);
 
       renderQueueList();
-      showToast(`Set to Play Next: ${song.title.slice(0, 22)}...`);
+      showToast('Added to Play Next');
     }
 
     function togglePlayPause() {
@@ -3041,9 +3231,17 @@
         queueBtn.classList.add('active');
         if (slider) slider.classList.add('slide-right');
         renderQueueList();
-        // Reset scroll position cleanly at top of queue without jumping outer window
-        const listEl = document.getElementById('queueListScroll');
-        if (listEl) listEl.scrollTop = 0;
+
+        // Scroll cleanly to the Currently Playing song in the queue (even if it is at the bottom or top)
+        requestAnimationFrame(() => {
+          const listEl = document.getElementById('queueListScroll');
+          const currentItem = listEl ? listEl.querySelector('.queue-item.current-now') : null;
+          if (currentItem) {
+            currentItem.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          } else if (listEl) {
+            listEl.scrollTop = 0;
+          }
+        });
       } else {
         coverView.classList.remove('view-hidden');
         queueView.classList.remove('view-active');
@@ -3098,7 +3296,7 @@
         html += verifiedPastSongs.map((s) => {
           const safe = encodeURIComponent(JSON.stringify(s));
           return `
-          <div class="queue-item played" onclick="playSong(JSON.parse(decodeURIComponent('${safe}')), true)">
+          <div class="queue-item played" onclick="playPreviouslyPlayedSong(JSON.parse(decodeURIComponent('${safe}')))">
             <span style="font-size:13px; color:var(--spotify-subtext); margin-right:12px; flex-shrink:0;"><i class="fa-solid fa-rotate-left"></i></span>
             <img src="${s.thumbnail}" class="queue-thumb" alt="${s.title}">
             <div class="queue-meta">
@@ -3154,7 +3352,9 @@
                  ondrop="handleQueueDrop(event, ${absIdx})"
                  ondragend="handleQueueDragEnd(event)"
                  onclick="jumpToQueueIndex(${absIdx})">
-              <span class="drag-handle" onclick="event.stopPropagation()"><i class="fa-solid fa-grip-lines"></i></span>
+              <span class="drag-handle" 
+                    ontouchstart="handleTouchDragStart(event, ${absIdx})"
+                    onclick="event.stopPropagation()"><i class="fa-solid fa-grip-lines"></i></span>
               <img src="${song.thumbnail}" class="queue-thumb" alt="${song.title}">
               <div class="queue-meta">
                 <div class="queue-item-title">${song.title}</div>
@@ -3185,28 +3385,80 @@
       showToast(`Now playing track #${index + 1}. Up next: track #${index + 2}`);
     }
 
+    // Play previously played song:
+    // Selected song becomes Now Playing, and the currently playing song shifts into the Up Next list directly below
+    function playPreviouslyPlayedSong(song) {
+      if (!song || !song.id) return;
+      if (currentSong && currentSong.id === song.id) {
+        showToast('Already playing');
+        return;
+      }
+
+      if (currentSong) {
+        const existingIdx = queue.findIndex(s => s.id === song.id);
+        if (existingIdx !== -1) {
+          queue.splice(existingIdx, 1);
+          if (existingIdx < queueIndex) queueIndex--;
+        }
+        if (queueIndex < 0) queueIndex = 0;
+        queue.splice(queueIndex, 0, song);
+      } else {
+        queue = [song];
+        queueIndex = 0;
+      }
+
+      playSong(song, false, activePlaybackContext);
+      showToast('Playing now');
+    }
+
     function handleQueueDragStart(e, index) {
       dragSourceIndex = index;
       e.dataTransfer.effectAllowed = 'move';
-      e.currentTarget.classList.add('dragging');
+      e.dataTransfer.setData('text/plain', index);
+      const row = e.currentTarget;
+      requestAnimationFrame(() => {
+        row.classList.add('dragging');
+      });
     }
 
     function handleQueueDragOver(e) {
       e.preventDefault();
       e.dataTransfer.dropEffect = 'move';
+      const target = e.currentTarget;
+      const targetIndex = parseInt(target.dataset.index, 10);
+      if (isNaN(targetIndex) || dragSourceIndex === null || dragSourceIndex === targetIndex) return;
+
+      document.querySelectorAll('.queue-item').forEach(el => {
+        const idx = parseInt(el.dataset.index, 10);
+        if (isNaN(idx)) return;
+        el.classList.remove('shift-down', 'shift-up', 'drag-over-indicator');
+
+        if (dragSourceIndex < targetIndex) {
+          // Dragging downwards: items between source and target shift up
+          if (idx > dragSourceIndex && idx <= targetIndex) {
+            el.classList.add('shift-up');
+          }
+        } else if (dragSourceIndex > targetIndex) {
+          // Dragging upwards: items between target and source shift down
+          if (idx >= targetIndex && idx < dragSourceIndex) {
+            el.classList.add('shift-down');
+          }
+        }
+      });
+      target.classList.add('drag-over-indicator');
     }
 
     function handleQueueDragEnter(e) {
-      e.currentTarget.classList.add('drag-over');
+      e.preventDefault();
     }
 
     function handleQueueDragLeave(e) {
-      e.currentTarget.classList.remove('drag-over');
+      // Do not clear classes here to avoid flicker during continuous dragging over sibling elements
     }
 
     function handleQueueDrop(e, targetIndex) {
       e.preventDefault();
-      e.currentTarget.classList.remove('drag-over');
+      clearQueueDragVisuals();
       if (dragSourceIndex === null || dragSourceIndex === targetIndex) return;
 
       const movedItem = queue.splice(dragSourceIndex, 1)[0];
@@ -3217,11 +3469,102 @@
     }
 
     function handleQueueDragEnd(e) {
-      document.querySelectorAll('.queue-item').forEach(el => {
-        el.classList.remove('dragging');
-        el.classList.remove('drag-over');
-      });
+      clearQueueDragVisuals();
       dragSourceIndex = null;
+    }
+
+    function clearQueueDragVisuals() {
+      document.querySelectorAll('.queue-item').forEach(el => {
+        el.classList.remove('dragging', 'drag-over-indicator', 'shift-down', 'shift-up');
+      });
+    }
+
+    // Touch Drag & Drop Support for Mobile Screens with Floating Finger Ghost
+    let touchDragSourceIndex = null;
+    let touchDragCurrentTargetIndex = null;
+    let touchDraggingRow = null;
+    let floatingGhostEl = null;
+    let touchOffsetY = 0;
+
+    function handleTouchDragStart(e, index) {
+      if (e.cancelable) e.preventDefault();
+      touchDragSourceIndex = index;
+      touchDragCurrentTargetIndex = index;
+      const row = e.target.closest('.queue-item');
+      if (!row) return;
+      touchDraggingRow = row;
+
+      const touch = e.touches[0];
+      const rowRect = row.getBoundingClientRect();
+      touchOffsetY = touch.clientY - rowRect.top;
+
+      // Create floating ghost clone that sticks right beneath the user's finger
+      if (floatingGhostEl) floatingGhostEl.remove();
+      floatingGhostEl = row.cloneNode(true);
+      floatingGhostEl.className = 'queue-floating-ghost';
+      floatingGhostEl.style.width = `${rowRect.width}px`;
+      floatingGhostEl.style.top = '0px';
+      floatingGhostEl.style.left = `${rowRect.left}px`;
+      floatingGhostEl.style.transform = `translate3d(0, ${touch.clientY - touchOffsetY}px, 0) scale(1.03)`;
+      document.body.appendChild(floatingGhostEl);
+
+      row.classList.add('dragging');
+
+      const onTouchMove = (moveEvt) => {
+        if (moveEvt.cancelable) moveEvt.preventDefault();
+        const curTouch = moveEvt.touches[0];
+        if (floatingGhostEl) {
+          floatingGhostEl.style.transform = `translate3d(0, ${curTouch.clientY - touchOffsetY}px, 0) scale(1.03)`;
+        }
+
+        const elUnder = document.elementFromPoint(curTouch.clientX, curTouch.clientY);
+        const targetRow = elUnder ? elUnder.closest('.queue-item') : null;
+        if (!targetRow || targetRow === touchDraggingRow) return;
+
+        const targetIdx = parseInt(targetRow.dataset.index, 10);
+        if (isNaN(targetIdx)) return;
+        touchDragCurrentTargetIndex = targetIdx;
+
+        document.querySelectorAll('.queue-item').forEach(el => {
+          const idx = parseInt(el.dataset.index, 10);
+          if (isNaN(idx)) return;
+          el.classList.remove('shift-down', 'shift-up', 'drag-over-indicator');
+
+          if (touchDragSourceIndex < targetIdx) {
+            if (idx > touchDragSourceIndex && idx <= targetIdx) {
+              el.classList.add('shift-up');
+            }
+          } else if (touchDragSourceIndex > targetIdx) {
+            if (idx >= targetIdx && idx < touchDragSourceIndex) {
+              el.classList.add('shift-down');
+            }
+          }
+        });
+        targetRow.classList.add('drag-over-indicator');
+      };
+
+      const onTouchEnd = () => {
+        window.removeEventListener('touchmove', onTouchMove);
+        window.removeEventListener('touchend', onTouchEnd);
+        if (floatingGhostEl) {
+          floatingGhostEl.remove();
+          floatingGhostEl = null;
+        }
+        clearQueueDragVisuals();
+
+        if (touchDragSourceIndex !== null && touchDragCurrentTargetIndex !== null && touchDragSourceIndex !== touchDragCurrentTargetIndex) {
+          const moved = queue.splice(touchDragSourceIndex, 1)[0];
+          queue.splice(touchDragCurrentTargetIndex, 0, moved);
+          renderQueueList();
+          showToast('Queue reordered!');
+        }
+        touchDragSourceIndex = null;
+        touchDragCurrentTargetIndex = null;
+        touchDraggingRow = null;
+      };
+
+      window.addEventListener('touchmove', onTouchMove, { passive: false });
+      window.addEventListener('touchend', onTouchEnd);
     }
 
     function removeQueueItem(index) {
@@ -3698,18 +4041,44 @@
     let sleepTimerSecondsRemaining = 0;
     let sleepTimerTargetTime = 0;
     let sleepTimerInterval = null;
+    let activeSleepTimerMinutes = 0;
 
     function openSleepTimerModal() {
-      const cancelBtn = document.getElementById('cancelSleepTimerBtn');
-      if (cancelBtn) {
-        cancelBtn.style.display = sleepTimerId ? 'flex' : 'none';
-      }
+      updateSleepTimerModalState();
       document.getElementById('sleepTimerModal').classList.add('active');
+    }
+
+    function updateSleepTimerModalState() {
+      const cancelBtn = document.getElementById('cancelSleepTimerBtn');
+      const banner = document.getElementById('sleepActiveBanner');
+      const countdownText = document.getElementById('sleepActiveCountdownText');
+
+      if (sleepTimerSecondsRemaining > 0) {
+        if (cancelBtn) cancelBtn.style.display = 'flex';
+        if (banner) banner.style.display = 'flex';
+        const mins = Math.floor(sleepTimerSecondsRemaining / 60);
+        const secs = sleepTimerSecondsRemaining % 60;
+        const formatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        if (countdownText) countdownText.textContent = `Timer active: ${formatted} remaining`;
+      } else {
+        if (cancelBtn) cancelBtn.style.display = 'none';
+        if (banner) banner.style.display = 'none';
+      }
+
+      document.querySelectorAll('.sleep-pill-btn').forEach(btn => {
+        const m = parseInt(btn.dataset.mins, 10);
+        if (sleepTimerSecondsRemaining > 0 && activeSleepTimerMinutes === m) {
+          btn.classList.add('active-timer');
+        } else {
+          btn.classList.remove('active-timer');
+        }
+      });
     }
 
     function setSleepTimer(minutes) {
       cancelSleepTimer(false);
 
+      activeSleepTimerMinutes = minutes;
       sleepTimerSecondsRemaining = minutes * 60;
       sleepTimerTargetTime = Date.now() + (sleepTimerSecondsRemaining * 1000);
 
@@ -3719,11 +4088,15 @@
         const remaining = Math.max(0, Math.round((sleepTimerTargetTime - Date.now()) / 1000));
         sleepTimerSecondsRemaining = remaining;
         updateSleepTimerUI();
+        if (document.getElementById('sleepTimerModal').classList.contains('active')) {
+          updateSleepTimerModalState();
+        }
 
         if (remaining <= 0) {
           clearInterval(sleepTimerInterval);
           sleepTimerInterval = null;
           sleepTimerId = null;
+          activeSleepTimerMinutes = 0;
           autoTerminateApp();
         }
       }, 1000);
@@ -3739,6 +4112,7 @@
         sleepTimerInterval = null;
       }
       sleepTimerId = null;
+      activeSleepTimerMinutes = 0;
       sleepTimerSecondsRemaining = 0;
       sleepTimerTargetTime = 0;
 
@@ -3807,19 +4181,33 @@
       }).join('');
     }
 
+    const librarySubTabsOrder = ['subPlaylists', 'subLiked', 'subRecent'];
+    let currentLibrarySubTab = 'subPlaylists';
+
     function switchLibrarySubTab(subId) {
+      if (subId === currentLibrarySubTab && document.getElementById(subId).classList.contains('active-sub')) {
+        return;
+      }
+      const prevIndex = librarySubTabsOrder.indexOf(currentLibrarySubTab);
+      const nextIndex = librarySubTabsOrder.indexOf(subId);
+      const isForward = nextIndex >= prevIndex;
+      currentLibrarySubTab = subId;
+
       document.querySelectorAll('.library-tab-pill').forEach(p => p.classList.remove('active'));
-      document.querySelector(`[data-sub="${subId}"]`).classList.add('active');
+      const activePill = document.querySelector(`[data-sub="${subId}"]`);
+      if (activePill) activePill.classList.add('active');
 
       document.querySelectorAll('.library-sub-panel').forEach(p => {
         p.style.display = 'none';
-        p.classList.remove('active-sub');
+        p.classList.remove('active-sub', 'slide-in-right', 'slide-in-left');
       });
+
       const targetSub = document.getElementById(subId);
-      targetSub.style.display = 'block';
-      requestAnimationFrame(() => {
-        targetSub.classList.add('active-sub');
-      });
+      if (targetSub) {
+        targetSub.style.display = 'block';
+        void targetSub.offsetWidth; // Force reflow to replay clean animation
+        targetSub.classList.add('active-sub', isForward ? 'slide-in-right' : 'slide-in-left');
+      }
 
       if (subId === 'subPlaylists') renderPlaylists();
       else if (subId === 'subLiked') renderFavorites();
@@ -3839,7 +4227,15 @@
 
     searchInput.addEventListener('input', (e) => {
       const val = e.target.value.trim();
-      searchClearBtn.style.display = val ? 'block' : 'none';
+      if (val) {
+        searchClearBtn.style.display = 'block';
+        requestAnimationFrame(() => searchClearBtn.classList.add('visible'));
+      } else {
+        searchClearBtn.classList.remove('visible');
+        setTimeout(() => {
+          if (!searchClearBtn.classList.contains('visible')) searchClearBtn.style.display = 'none';
+        }, 350);
+      }
 
       clearTimeout(searchDebounce);
       if (!val) {
@@ -3875,7 +4271,8 @@
 
     searchClearBtn.addEventListener('click', () => {
       searchInput.value = '';
-      searchClearBtn.style.display = 'none';
+      searchClearBtn.classList.remove('visible');
+      setTimeout(() => { searchClearBtn.style.display = 'none'; }, 350);
       suggestionsBox.style.display = 'none';
       renderSearchHistory();
     });
@@ -4088,9 +4485,9 @@
           renderContinueListening();
           renderRecentCarousel(true);
           renderMostListened();
-          renderFeaturedThisWeek(true);
           renderPopularHindi(true);
           renderPopularEnglish(true);
+          renderTrendingPunjabi(true);
         } catch (err) {
           console.error("Refresh error:", err);
         }
@@ -4146,7 +4543,7 @@
       const el = document.getElementById('carouselRecent');
       if (!el) return;
       if (history && history.length > 0) {
-        renderCarouselItems(el, history.slice(0, 20));
+        renderCarouselItems(el, history.slice(0, 20), true);
       } else if (allowFetchFallback) {
         if (apiCache['recent_fallback']) {
           renderCarouselItems(el, apiCache['recent_fallback']);
@@ -4211,30 +4608,7 @@
       }
     }
 
-    // 3. Featured This Week Carousel
-    function renderFeaturedThisWeek(forceRefresh = false) {
-      const el = document.getElementById('carouselFeatured');
-      if (!el) return;
-
-      if (!forceRefresh && apiCache['featured']) {
-        renderCarouselItems(el, apiCache['featured']);
-        return;
-      }
-
-      fetch('/api/search?q=' + encodeURIComponent('Billboard Hot 100 Top Songs This Week 2026'))
-        .then(res => res.json())
-        .then(data => {
-          const results = (data.results || []).slice(0, 20);
-          apiCache['featured'] = results;
-          renderCarouselItems(el, results);
-        })
-        .catch(err => {
-          console.warn("Featured fetch failed:", err);
-          el.innerHTML = `<div style="padding: 16px; color: var(--spotify-subtext); font-size: 12px;">Unable to load featured tracks right now.</div>`;
-        });
-    }
-
-    // 4. Popular Hindi Carousel
+    // 3. Popular Hindi Carousel
     function renderPopularHindi(forceRefresh = false) {
       const el = document.getElementById('carouselHindi');
       if (!el) return;
@@ -4244,7 +4618,7 @@
         return;
       }
 
-      fetch('/api/search?q=' + encodeURIComponent('Latest Bollywood Hindi Songs 2026 Top Hits'))
+      fetch('/api/search?q=' + encodeURIComponent('new released bollywood songs'))
         .then(res => res.json())
         .then(data => {
           const results = (data.results || []).slice(0, 20);
@@ -4257,7 +4631,7 @@
         });
     }
 
-    // 5. Popular English Carousel
+    // 4. Popular English Carousel
     function renderPopularEnglish(forceRefresh = false) {
       const el = document.getElementById('carouselEnglish');
       if (!el) return;
@@ -4267,7 +4641,7 @@
         return;
       }
 
-      fetch('/api/search?q=' + encodeURIComponent('Latest English Songs 2026 Billboard Top Hits'))
+      fetch('/api/search?q=' + encodeURIComponent('new released english songs'))
         .then(res => res.json())
         .then(data => {
           const results = (data.results || []).slice(0, 20);
@@ -4280,7 +4654,30 @@
         });
     }
 
-    function renderCarouselItems(carouselEl, songs) {
+    // 5. Trending Punjabi Carousel (Placed at last)
+    function renderTrendingPunjabi(forceRefresh = false) {
+      const el = document.getElementById('carouselPunjabi');
+      if (!el) return;
+
+      if (!forceRefresh && apiCache['punjabi']) {
+        renderCarouselItems(el, apiCache['punjabi']);
+        return;
+      }
+
+      fetch('/api/search?q=' + encodeURIComponent('trending punjabi songs'))
+        .then(res => res.json())
+        .then(data => {
+          const results = (data.results || []).slice(0, 20);
+          apiCache['punjabi'] = results;
+          renderCarouselItems(el, results);
+        })
+        .catch(err => {
+          console.warn("Punjabi fetch failed:", err);
+          el.innerHTML = `<div style="padding: 16px; color: var(--spotify-subtext); font-size: 12px;">Unable to load Punjabi songs right now.</div>`;
+        });
+    }
+
+    function renderCarouselItems(carouselEl, songs, isHistory = false) {
       if (!carouselEl) return;
       if (!songs || songs.length === 0) {
         carouselEl.innerHTML = `<div style="padding: 16px; color: var(--spotify-subtext); font-size: 12px;">Start playing songs to see tracks here!</div>`;
@@ -4288,8 +4685,9 @@
       }
       carouselEl.innerHTML = songs.map((song) => {
         const safe = encodeURIComponent(JSON.stringify(song));
+        const clickHandler = isHistory ? `playPreviouslyPlayedSong(JSON.parse(decodeURIComponent('${safe}')))` : `handleSongSelect('${safe}')`;
         return `
-          <div class="spotify-card" data-song-id="${song.id}" onclick="handleSongSelect('${safe}')">
+          <div class="spotify-card" data-song-id="${song.id}" onclick="${clickHandler}">
             <div class="card-img-wrap">
               <img src="${song.thumbnail}" class="card-img" alt="${song.title}" loading="lazy">
               <button class="card-add-playlist-btn" onclick="event.stopPropagation(); openAddToPlaylist(JSON.parse(decodeURIComponent('${safe}')));" title="Add to Playlist">
@@ -4306,12 +4704,13 @@
       }).join('');
     }
 
-    function renderTrackRow(song, rank = null) {
+    function renderTrackRow(song, rank = null, isHistory = false) {
       const isFav = favorites.some(f => f.id === song.id);
       const isCur = currentSong && currentSong.id === song.id;
       const safe = encodeURIComponent(JSON.stringify(song));
+      const clickHandler = isHistory ? `playPreviouslyPlayedSong(JSON.parse(decodeURIComponent('${safe}')))` : `handleSongSelect('${safe}')`;
       return `
-        <div class="track-row ${isCur ? 'playing' : ''}" data-song-id="${song.id}" onclick="handleSongSelect('${safe}')">
+        <div class="track-row ${isCur ? 'playing' : ''}" data-song-id="${song.id}" onclick="${clickHandler}">
           ${rank ? `<span class="track-rank">${rank}</span>` : ''}
           <img src="${song.thumbnail}" class="track-thumb" alt="${song.title}" loading="lazy">
           <div class="track-meta">
@@ -4381,15 +4780,19 @@
       const container = document.getElementById('continueListeningContainer');
       if (!container || !song) return;
       const safe = encodeURIComponent(JSON.stringify(song));
+      const thumb = song.thumbnail || 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=300&q=80';
       container.innerHTML = `
         <div class="continue-listen-box" onclick="${isResume ? 'resumeCachedPlayback()' : `handleSongSelect('${safe}')`}">
-          <img src="${song.thumbnail}" class="continue-thumb" alt="Continue Listening">
+          <div class="continue-hero-bg" style="background-image: url('${thumb}');"></div>
+          <div class="continue-thumb-wrap">
+            <img src="${thumb}" class="continue-thumb" alt="Continue Listening">
+          </div>
           <div class="continue-meta">
-            <div class="continue-tag"><i class="fa-solid fa-play" style="font-size: 10px; margin-right: 4px;"></i> Continue Listening</div>
+            <div class="continue-tag"><i class="fa-solid fa-play" style="font-size: 8px;"></i> Continue Listening</div>
             <div class="continue-title">${song.title}</div>
             <div class="continue-artist">${song.artist}</div>
           </div>
-          <button class="continue-play-circle"><i class="fa-solid fa-play"></i></button>
+          <button class="continue-play-circle" title="Play Now"><i class="fa-solid fa-play"></i></button>
         </div>
       `;
       container.style.display = 'flex';
@@ -4436,7 +4839,7 @@
       if (history.length === 0) {
         el.innerHTML = `<p style="text-align:center; color:var(--spotify-subtext); padding:20px;">No listen history yet.</p>`;
       } else {
-        el.innerHTML = history.slice(0, 30).map(s => renderTrackRow(s)).join('');
+        el.innerHTML = history.slice(0, 30).map(s => renderTrackRow(s, null, true)).join('');
       }
     }
 
@@ -4982,9 +5385,9 @@
     renderContinueListening();
     renderRecentCarousel();
     renderMostListened();
-    renderFeaturedThisWeek();
     renderPopularHindi();
     renderPopularEnglish();
+    renderTrendingPunjabi();
     renderPlaylists();
     renderFavorites();
     renderHistory();
