@@ -1121,54 +1121,47 @@
       display: flex;
       flex-direction: column;
       padding: 20px 20px 24px 20px;
-      transform: translateY(100%);
-      transition: transform 0.45s cubic-bezier(0.19, 1, 0.22, 1), opacity 0.35s ease;
+      transform: translateY(100%) scale(0.92);
+      transition: transform 0.48s cubic-bezier(0.19, 1, 0.22, 1), opacity 0.38s cubic-bezier(0.19, 1, 0.22, 1), border-radius 0.48s ease;
+      border-radius: 44px;
       overflow: hidden;
+      will-change: transform, opacity, border-radius;
       pointer-events: none;
       opacity: 0;
-      -webkit-backface-visibility: hidden;
-      backface-visibility: hidden;
-      -webkit-transform: translateZ(0);
-      transform: translateZ(0);
     }
     .full-player-overlay.open {
-      transform: translateY(0);
+      transform: translateY(0) scale(1);
+      border-radius: 0;
       opacity: 1;
       pointer-events: auto;
     }
 
-    /* Ambient Dynamic Artwork Background (Smooth GPU layer, no filter repaint flicker) */
+    /* Ambient Dynamic Artwork & Clean Gradient Background (Zero GPU strain, No flicker) */
     .full-player-bg-artwork {
       position: absolute;
-      inset: -40px;
+      inset: 0;
       background-size: cover;
       background-position: center;
-      filter: blur(48px);
-      -webkit-filter: blur(48px);
+      filter: blur(36px);
+      -webkit-filter: blur(36px);
       z-index: 0;
-      transition: opacity 0.8s ease;
+      transition: opacity 0.5s ease;
       pointer-events: none;
       opacity: 0;
-      -webkit-backface-visibility: hidden;
-      backface-visibility: hidden;
-      -webkit-transform: translateZ(0);
-      transform: translateZ(0);
     }
     .full-player-bg-artwork.loaded {
-      opacity: 0.75;
+      opacity: 0.55;
     }
 
     .full-player-bg-overlay {
       position: absolute;
       inset: 0;
       background:
-        radial-gradient(ellipse at 50% 20%, rgba(30, 215, 96, 0.28) 0%, transparent 65%),
-        radial-gradient(ellipse at 50% 80%, rgba(138, 43, 226, 0.25) 0%, transparent 70%),
-        linear-gradient(to bottom, rgba(13, 13, 13, 0.5) 0%, rgba(13, 13, 13, 0.2) 40%, rgba(13, 13, 13, 0.95) 100%);
+        radial-gradient(circle at 50% 15%, rgba(30, 215, 96, 0.22) 0%, transparent 60%),
+        radial-gradient(circle at 50% 85%, rgba(138, 43, 226, 0.18) 0%, transparent 65%),
+        linear-gradient(180deg, rgba(13, 13, 13, 0.5) 0%, rgba(13, 13, 13, 0.2) 35%, rgba(13, 13, 13, 0.95) 100%);
       z-index: 1;
       pointer-events: none;
-      -webkit-backface-visibility: hidden;
-      backface-visibility: hidden;
     }
 
     /* Safe Area insets for modern mobile screens (status bar & camera punch hole) */
@@ -1181,23 +1174,8 @@
       }
     }
 
-    /* Ambient Pulsing Glow Blob: Hardware-accelerated, calm gradient */
     .aurora-glow-blob {
-      position: absolute;
-      top: 15%;
-      left: 10%;
-      width: 340px;
-      height: 340px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(30, 215, 96, 0.35) 0%, rgba(13, 80, 42, 0.18) 50%, transparent 70%);
-      filter: blur(40px);
-      -webkit-filter: blur(40px);
-      pointer-events: none;
-      z-index: 1;
-      -webkit-backface-visibility: hidden;
-      backface-visibility: hidden;
-      -webkit-transform: translateZ(0);
-      transform: translateZ(0);
+      display: none; /* Removed heavy multi-filter animated blob to eliminate flicker & save battery */
     }
 
     .full-top, .player-view-stack, .full-meta, .scrubber-container, .full-controls-row, .now-playing-options-bar {
