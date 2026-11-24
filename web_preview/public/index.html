@@ -1868,58 +1868,77 @@
       margin-bottom: 8px;
     }
 
-    /* Playlist Detail Page with Smooth Slide-up Transition */
+    /* Playlist Detail Page inside Content Area (Never covers app header or bottom nav) */
     .playlist-detail-page {
       position: absolute;
-      inset: 0;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      right: 0;
       background: var(--spotify-bg);
-      z-index: 50;
+      z-index: 25;
       display: flex;
       flex-direction: column;
       overflow-y: auto;
-      padding-bottom: 140px;
+      padding-bottom: 30px;
       opacity: 0;
       pointer-events: none;
-      transform: translateY(100%);
-      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+      transform: translateX(100%);
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s ease;
       will-change: transform, opacity;
+      -webkit-overflow-scrolling: touch;
     }
     .playlist-detail-page.active {
       opacity: 1;
       pointer-events: auto;
-      transform: translateY(0);
-    }
-    .detail-header-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 16px 20px;
-      border-bottom: 1px solid var(--spotify-border);
-      position: sticky;
-      top: 0;
-      background: rgba(18, 18, 18, 0.95);
-      backdrop-filter: blur(16px);
-      z-index: 10;
+      transform: translateX(0);
     }
     .detail-cover-section {
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 24px 20px;
-      background: linear-gradient(180deg, rgba(30, 215, 96, 0.15) 0%, rgba(18, 18, 18, 0) 100%);
+      padding: 16px 16px 20px 16px;
+      background: linear-gradient(180deg, rgba(30, 215, 96, 0.16) 0%, rgba(18, 18, 18, 0) 100%);
       text-align: center;
+      position: relative;
+    }
+    .detail-back-btn {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 15px;
+      transition: all 0.2s ease;
+      z-index: 2;
+    }
+    .detail-back-btn:hover {
+      background: rgba(30, 215, 96, 0.2);
+      border-color: var(--spotify-green);
+      color: var(--spotify-green);
+      transform: scale(1.08);
     }
     .detail-cover-box {
-      width: 170px;
-      height: 170px;
+      width: 150px;
+      height: 150px;
       border-radius: var(--radius-md);
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7);
-      margin-bottom: 16px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75);
+      margin-top: 8px;
+      margin-bottom: 14px;
       overflow: hidden;
       background: #242424;
       display: flex;
       align-items: center;
       justify-content: center;
+      border: 1px solid rgba(255, 255, 255, 0.1);
     }
     .detail-cover-box img {
       width: 100%;
@@ -1927,46 +1946,60 @@
       object-fit: cover;
     }
     .detail-title {
-      font-size: 22px;
+      font-size: 20px;
       font-weight: 800;
       margin-bottom: 4px;
+      color: #ffffff;
+      word-break: break-word;
+      padding: 0 16px;
     }
     .detail-count {
-      font-size: 13px;
+      font-size: 12px;
       color: var(--spotify-subtext);
-      margin-bottom: 16px;
+      font-weight: 600;
+      margin-bottom: 14px;
     }
     .detail-actions-row {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
     }
     .detail-play-btn {
       background: var(--spotify-green);
       color: #000000;
       border: none;
       border-radius: var(--radius-full);
-      padding: 12px 28px;
-      font-size: 14px;
+      padding: 10px 24px;
+      font-size: 13px;
       font-weight: 700;
       display: flex;
       align-items: center;
       gap: 8px;
       cursor: pointer;
       box-shadow: 0 4px 16px rgba(30, 215, 96, 0.4);
+      transition: all 0.2s ease;
+    }
+    .detail-play-btn:hover {
+      transform: scale(1.04);
+      background: #1ed760;
     }
     .detail-delete-btn {
       background: rgba(255, 85, 85, 0.15);
       border: 1px solid rgba(255, 85, 85, 0.3);
       color: #ff5555;
       border-radius: var(--radius-full);
-      padding: 11px 18px;
-      font-size: 13px;
+      padding: 9px 18px;
+      font-size: 12px;
       font-weight: 700;
       display: flex;
       align-items: center;
       gap: 6px;
       cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .detail-delete-btn:hover {
+      background: #ff5555;
+      color: #ffffff;
     }
 
     /* Modals */
@@ -2342,34 +2375,32 @@
           </div>
           <div class="vertical-list" id="historyList"></div>
         </div>
+
+        <!-- Playlist Details View Page (Unified inside content area, does not cover top header) -->
+        <div class="playlist-detail-page" id="playlistDetailPage">
+          <div class="detail-cover-section">
+            <button class="detail-back-btn" onclick="closePlaylistDetail()" title="Back to Playlists">
+              <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <div class="detail-cover-box" id="detailCoverBox">
+              <i class="fa-solid fa-music" style="font-size: 48px; color: var(--spotify-green);"></i>
+            </div>
+            <div class="detail-title" id="detailPlaylistName">Playlist Name</div>
+            <div class="detail-count" id="detailPlaylistCount">0 Songs</div>
+            <div class="detail-actions-row">
+              <button class="detail-play-btn" id="detailPlayAllBtn"><i class="fa-solid fa-play"></i> Play All</button>
+              <button class="detail-delete-btn" id="detailDeleteBtn"><i class="fa-solid fa-trash-can"></i> Delete</button>
+            </div>
+          </div>
+          <div style="padding: 10px 14px;">
+            <div class="section-header">
+              <h2>Tracks in Playlist</h2>
+            </div>
+            <div class="vertical-list" id="playlistTracksList"></div>
+          </div>
+        </div>
       </section>
     </main>
-
-    <!-- Playlist Details View Page -->
-    <div class="playlist-detail-page" id="playlistDetailPage">
-      <div class="detail-header-bar">
-        <button class="icon-btn" onclick="closePlaylistDetail()"><i class="fa-solid fa-chevron-left"></i></button>
-        <span style="font-weight:700; font-size:14px;" id="detailHeaderTitle">Playlist</span>
-        <div style="width: 32px;"></div>
-      </div>
-      <div class="detail-cover-section">
-        <div class="detail-cover-box" id="detailCoverBox">
-          <i class="fa-solid fa-music" style="font-size: 48px; color: var(--spotify-green);"></i>
-        </div>
-        <div class="detail-title" id="detailPlaylistName">Playlist Name</div>
-        <div class="detail-count" id="detailPlaylistCount">0 Songs</div>
-        <div class="detail-actions-row">
-          <button class="detail-play-btn" id="detailPlayAllBtn"><i class="fa-solid fa-play"></i> Play All</button>
-          <button class="detail-delete-btn" id="detailDeleteBtn"><i class="fa-solid fa-trash-can"></i> Delete</button>
-        </div>
-      </div>
-      <div style="padding: 10px 20px;">
-        <div class="section-header">
-          <h2>Tracks in Playlist</h2>
-        </div>
-        <div class="vertical-list" id="playlistTracksList"></div>
-      </div>
-    </div>
 
     <!-- Mini Player Bar -->
     <div class="mini-player" id="miniPlayer">
@@ -3472,7 +3503,8 @@
       const pl = playlists.find(p => p.id === playlistId);
       if (!pl) return;
 
-      document.getElementById('detailHeaderTitle').textContent = pl.name;
+      const headerTitleEl = document.getElementById('detailHeaderTitle');
+      if (headerTitleEl) headerTitleEl.textContent = pl.name;
       document.getElementById('detailPlaylistName').textContent = pl.name;
       document.getElementById('detailPlaylistCount').textContent = `${pl.songs.length} Tracks`;
 
