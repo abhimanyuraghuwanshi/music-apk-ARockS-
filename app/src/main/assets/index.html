@@ -1015,14 +1015,14 @@
       flex-shrink: 0;
     }
 
-    /* Bottom Nav: Floating Rounded Bar with Internal Expanding Bubble (No Overflow) */
+    /* Bottom Nav: Floating Rounded Bar with Smooth Gliding Active Indicator Bubble */
     .bottom-nav {
       position: absolute;
       bottom: 8px;
       left: 12px;
       right: 12px;
       height: 54px;
-      padding: 4px 12px;
+      padding: 4px 8px;
       padding-bottom: max(4px, env(safe-area-inset-bottom));
       background: rgba(22, 22, 26, 0.94);
       backdrop-filter: blur(28px) saturate(1.8);
@@ -1034,51 +1034,80 @@
       justify-content: space-around;
       align-items: center;
       z-index: 15;
-      overflow: hidden; /* Constrain inside navbar completely */
+      position: relative;
     }
+
+    /* Sliding Gliding Bubble Track Indicator */
+    .nav-sliding-bubble {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 44px;
+      height: 44px;
+      margin-top: -22px;
+      margin-left: -22px;
+      pointer-events: none;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+      will-change: transform;
+    }
+    .nav-bubble-core {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #111114;
+      border: 1.5px solid rgba(30, 215, 96, 0.6);
+      box-shadow: 0 4px 18px rgba(30, 215, 96, 0.45), 0 0 12px rgba(30, 215, 96, 0.25) inset;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .nav-sliding-bubble.shifting .nav-bubble-core {
+      transform: scale(0.9, 1.15); /* Subtle elastic squish while gliding */
+    }
+
     .nav-btn {
+      flex: 1;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 2px;
-      padding: 4px 16px;
-      color: rgba(255, 255, 255, 0.5);
+      padding: 4px 0;
+      color: rgba(255, 255, 255, 0.45);
       background: transparent;
       border: none;
       cursor: pointer;
       font-size: 10px;
       font-weight: 600;
-      transition: all 0.28s cubic-bezier(0.25, 1, 0.5, 1);
+      transition: color 0.3s ease;
       position: relative;
+      z-index: 2;
       height: 44px;
-      border-radius: 18px;
     }
-    .nav-icon-bubble {
+    .nav-icon-wrap {
       width: 28px;
       height: 28px;
-      border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: transparent;
-      transform: translateY(0);
-      transition: all 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
-      will-change: transform, width, height, background;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
     .nav-btn i {
       font-size: 17px;
-      transition: transform 0.28s ease, color 0.25s ease, filter 0.25s ease;
-      color: rgba(255, 255, 255, 0.5);
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.25s ease, filter 0.25s ease;
+      color: rgba(255, 255, 255, 0.45);
     }
     .nav-btn span {
       transition: opacity 0.25s ease, max-height 0.25s ease, transform 0.25s ease;
       font-size: 10px;
-      color: rgba(255, 255, 255, 0.5);
+      color: rgba(255, 255, 255, 0.45);
       line-height: 1;
       opacity: 1;
       max-height: 14px;
       overflow: hidden;
+      white-space: nowrap;
     }
     .nav-btn:hover {
       color: #ffffff;
@@ -1087,41 +1116,19 @@
       color: #ffffff;
     }
 
-    /* Active State: Expanding Internal Bubble within navbar without leaving boundary */
+    /* Active State: Text hides, Icon centers in gliding bubble */
     .nav-btn.active {
       color: var(--spotify-green);
-      background: rgba(30, 215, 96, 0.12);
-      border: 1px solid rgba(30, 215, 96, 0.3);
-      padding: 0 20px;
     }
     .nav-btn.active span {
       opacity: 0;
       max-height: 0;
       margin: 0;
       padding: 0;
-      pointer-events: none;
       display: none;
     }
-    .nav-btn.active .nav-icon-bubble {
-      width: 38px;
-      height: 38px;
-      background: #101010;
-      box-shadow: 0 4px 16px rgba(30, 215, 96, 0.4), 
-                  0 0 0 2.5px rgba(30, 215, 96, 0.55);
-      transform: translateY(0); /* Stays strictly inside container */
-      border-radius: 50%;
-      animation: bubblePopInternal 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    @keyframes bubblePopInternal {
-      0% {
-        transform: scale(0.8);
-      }
-      60% {
-        transform: scale(1.15);
-      }
-      100% {
-        transform: scale(1);
-      }
+    .nav-btn.active .nav-icon-wrap {
+      transform: scale(1.15);
     }
     .nav-btn.active i {
       color: var(--spotify-green);
@@ -2520,21 +2527,24 @@
     </div>
 
     <!-- Bottom Nav -->
-    <nav class="bottom-nav">
+    <nav class="bottom-nav" id="bottomNav">
+      <div class="nav-sliding-bubble" id="navSlidingBubble">
+        <div class="nav-bubble-core"></div>
+      </div>
       <button class="nav-btn active" data-view="viewHome">
-        <div class="nav-icon-bubble">
+        <div class="nav-icon-wrap">
           <i class="fa-solid fa-house"></i>
         </div>
         <span>Home</span>
       </button>
       <button class="nav-btn" data-view="viewSearch">
-        <div class="nav-icon-bubble">
+        <div class="nav-icon-wrap">
           <i class="fa-solid fa-magnifying-glass"></i>
         </div>
         <span>Search</span>
       </button>
       <button class="nav-btn" data-view="viewLibrary">
-        <div class="nav-icon-bubble">
+        <div class="nav-icon-wrap">
           <i class="fa-solid fa-lines-leaning"></i>
         </div>
         <span>Your Library</span>
@@ -4526,8 +4536,29 @@
       }
     }
 
-    // --- Navigation with Smooth Page Cross-fade & Directional Slide ---
+    // --- Navigation with Gliding Bubble Indicator & Smooth Page Shifts ---
     const tabOrder = ['viewHome', 'viewSearch', 'viewLibrary'];
+
+    function updateNavBubblePosition(animate = true) {
+      const activeBtn = document.querySelector('.nav-btn.active');
+      const bubble = document.getElementById('navSlidingBubble');
+      const nav = document.getElementById('bottomNav');
+      if (!activeBtn || !bubble || !nav) return;
+
+      const navRect = nav.getBoundingClientRect();
+      const btnRect = activeBtn.getBoundingClientRect();
+      const targetX = (btnRect.left - navRect.left) + (btnRect.width / 2);
+
+      if (!animate) {
+        bubble.style.transition = 'none';
+      } else {
+        bubble.style.transition = 'transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1)';
+        bubble.classList.add('shifting');
+        setTimeout(() => bubble.classList.remove('shifting'), 420);
+      }
+      bubble.style.transform = `translateX(${targetX}px)`;
+    }
+
     document.querySelectorAll('.nav-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         if (btn.classList.contains('active')) return;
@@ -4538,6 +4569,7 @@
 
         document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
+        updateNavBubblePosition(true);
 
         const activePanel = document.querySelector('.view-panel.active');
         const targetView = document.getElementById(targetViewId);
@@ -5050,6 +5082,8 @@
     renderPlaylists();
     renderFavorites();
     renderHistory();
+    setTimeout(() => updateNavBubblePosition(false), 50);
+    window.addEventListener('resize', () => updateNavBubblePosition(false));
   </script>
 </body>
 </html>
