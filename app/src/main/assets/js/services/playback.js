@@ -48,11 +48,15 @@
       }
 
       updateHeartUI();
+      updateHDQualityUI();
       renderQueueList();
       if (typeof renderRecentCarousel === 'function') renderRecentCarousel(false);
 
       if (player && isPlayerReady) {
-        player.loadVideoById(song.id);
+        player.loadVideoById({
+          videoId: song.id,
+          suggestedQuality: isHDQuality ? 'hd1080' : 'default'
+        });
       }
 
       notifyNativePlayback(true);
@@ -213,5 +217,37 @@
       localStorage.removeItem('my_music_played_queue');
       renderQueueList();
       showToast('Previously played cleared');
+    }
+
+    function updateHDQualityUI() {
+      const btn = document.getElementById('coverHDBtn');
+      if (!btn) return;
+      if (isHDQuality) {
+        btn.classList.add('active');
+        btn.innerHTML = '<i class="fa-solid fa-bolt"></i> HD';
+        btn.title = 'HD Audio: Active (High Bitrate)';
+      } else {
+        btn.classList.remove('active');
+        btn.innerHTML = '<i class="fa-solid fa-bolt"></i> HD';
+        btn.title = 'HD Audio: Off (Auto / Standard)';
+      }
+    }
+
+    function toggleHDAudio() {
+      isHDQuality = !isHDQuality;
+      localStorage.setItem('my_music_hd_quality', JSON.stringify(isHDQuality));
+      updateHDQualityUI();
+
+      if (player && isPlayerReady) {
+        try {
+          if (isHDQuality) {
+            player.setPlaybackQuality('hd1080');
+          } else {
+            player.setPlaybackQuality('default');
+          }
+        } catch (e) {}
+      }
+
+      showToast(isHDQuality ? 'HD Audio Enabled (Highest Quality)' : 'HD Audio Off (Auto / Standard Quality)');
     }
 

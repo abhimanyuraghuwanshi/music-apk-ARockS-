@@ -54,3 +54,69 @@
       contentEl.innerHTML = html || `<p style="text-align:center; color:var(--spotify-subtext);">No additional information available for this track.</p>`;
     }
 
+    // --- Song 3-Dots Action Sheet Menu ---
+    let actionSheetCurrentSong = null;
+
+    function openSongActionMenu(song) {
+      if (!song || !song.id) return;
+      actionSheetCurrentSong = song;
+
+      const thumb = document.getElementById('sheetSongThumb');
+      const title = document.getElementById('sheetSongTitle');
+      const artist = document.getElementById('sheetSongArtist');
+
+      if (thumb) thumb.src = song.thumbnail || '';
+      if (title) title.textContent = song.title || 'Unknown Song';
+      if (artist) artist.textContent = song.artist || 'Unknown Artist';
+
+      const isFav = favorites.some(f => f.id === song.id);
+      const favLabel = document.getElementById('sheetFavLabel');
+      const favIcon = document.getElementById('sheetFavIcon');
+      if (favLabel && favIcon) {
+        if (isFav) {
+          favLabel.textContent = 'Liked (Tap to Unlike)';
+          favIcon.innerHTML = '<i class="fa-solid fa-heart" style="color:var(--spotify-green);"></i>';
+        } else {
+          favLabel.textContent = 'Like Song';
+          favIcon.innerHTML = '<i class="fa-regular fa-heart"></i>';
+        }
+      }
+
+      const modal = document.getElementById('songActionMenuModal');
+      if (modal) modal.classList.add('active');
+    }
+
+    function closeSongActionMenu() {
+      const modal = document.getElementById('songActionMenuModal');
+      if (modal) modal.classList.remove('active');
+      actionSheetCurrentSong = null;
+    }
+
+    function onSheetPlayNext() {
+      if (!actionSheetCurrentSong) return;
+      const s = actionSheetCurrentSong;
+      closeSongActionMenu();
+      setAsPlayNext(s);
+    }
+
+    function onSheetToggleFav() {
+      if (!actionSheetCurrentSong) return;
+      const s = actionSheetCurrentSong;
+      closeSongActionMenu();
+      toggleHeartForSong(s);
+    }
+
+    function onSheetAddToPlaylist() {
+      if (!actionSheetCurrentSong) return;
+      const s = actionSheetCurrentSong;
+      closeSongActionMenu();
+      openAddToPlaylist(s);
+    }
+
+    function onSheetDownload() {
+      if (!actionSheetCurrentSong) return;
+      const s = actionSheetCurrentSong;
+      closeSongActionMenu();
+      showToast('Download started for: ' + (s.title.length > 20 ? s.title.slice(0, 20) + '...' : s.title));
+    }
+

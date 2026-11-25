@@ -8,15 +8,15 @@
       localStorage.setItem('my_music_play_counts', JSON.stringify(playCounts));
     }
 
-    // 1. Your Recent Carousel
+    // 1. Your Recent Carousel (Compact handy square cards)
     function renderRecentCarousel(allowFetchFallback = true) {
       const el = document.getElementById('carouselRecent');
       if (!el) return;
       if (history && history.length > 0) {
-        renderCarouselItems(el, history.slice(0, 20), true);
+        renderRecentCompactCards(el, history.slice(0, 20));
       } else if (allowFetchFallback) {
         if (apiCache['recent_fallback']) {
-          renderCarouselItems(el, apiCache['recent_fallback']);
+          renderRecentCompactCards(el, apiCache['recent_fallback']);
           return;
         }
         el.innerHTML = `<div style="padding: 16px; color: var(--spotify-subtext); font-size: 13px;"><i class="fa-solid fa-spinner fa-spin" style="color:var(--spotify-green);"></i> Loading recent hits...</div>`;
@@ -25,12 +25,35 @@
           .then(data => {
             const results = (data.results || []).slice(0, 20);
             apiCache['recent_fallback'] = results;
-            renderCarouselItems(el, results);
+            renderRecentCompactCards(el, results);
           })
           .catch(() => {
             el.innerHTML = `<div style="padding: 16px; color: var(--spotify-subtext); font-size: 12px;">Start playing songs to see your recent plays here!</div>`;
           });
       }
+    }
+
+    function renderRecentCompactCards(carouselEl, songs) {
+      if (!carouselEl) return;
+      if (!songs || songs.length === 0) {
+        carouselEl.innerHTML = `<div style="padding: 16px; color: var(--spotify-subtext); font-size: 12px;">Start playing songs to see tracks here!</div>`;
+        return;
+      }
+      carouselEl.innerHTML = songs.map((song) => {
+        const safe = encodeURIComponent(JSON.stringify(song));
+        return `
+          <div class="recent-square-card" data-song-id="${song.id}" onclick="playPreviouslyPlayedSong(JSON.parse(decodeURIComponent('${safe}')))">
+            <div class="recent-square-thumb-wrap">
+              <img src="${song.thumbnail}" class="recent-square-thumb" alt="${song.title}" loading="lazy">
+              <div class="recent-square-play-badge"><i class="fa-solid fa-play"></i></div>
+            </div>
+            <div class="recent-square-meta">
+              <div class="recent-square-title" title="${song.title}">${song.title}</div>
+              <div class="recent-square-artist" title="${song.artist}">${song.artist}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     // 2. Most Listened Carousel
@@ -194,11 +217,8 @@
             <button class="row-action-btn" onclick="event.stopPropagation(); setAsPlayNext(JSON.parse(decodeURIComponent('${safe}')))" title="Play Next">
               <i class="fa-solid fa-forward"></i>
             </button>
-            <button class="row-action-btn" onclick="event.stopPropagation(); openAddToPlaylist(JSON.parse(decodeURIComponent('${safe}')))" title="Add to Playlist">
-              <i class="fa-solid fa-plus"></i>
-            </button>
-            <button class="row-action-btn heart-btn ${isFav ? 'active' : ''}" onclick="event.stopPropagation(); toggleHeartForSong(JSON.parse(decodeURIComponent('${safe}')))" title="Favorite">
-              <i class="${isFav ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
+            <button class="row-action-btn" onclick="event.stopPropagation(); openSongActionMenu(JSON.parse(decodeURIComponent('${safe}')))" title="More Options">
+              <i class="fa-solid fa-ellipsis-vertical"></i>
             </button>
           </div>
         </div>

@@ -1,6 +1,11 @@
     // --- Android Back Navigation Handler ---
     window.handleAppBackPress = function() {
-      // 1. Check if any modal is open
+      // 1. Check if any modal or action sheet is open
+      const actionSheet = document.getElementById('songActionMenuModal');
+      if (actionSheet && actionSheet.classList.contains('active')) {
+        closeSongActionMenu();
+        return 'handled';
+      }
       const quitModal = document.getElementById('quitConfirmModal');
       if (quitModal && quitModal.classList.contains('active')) {
         closeModal('quitConfirmModal');
@@ -63,9 +68,17 @@
     };
 
     setupScrubberDrag();
+    updateHDQualityUI();
     window.togglePlayPause = togglePlayPause;
     window.playNext = playNext;
     window.playPrev = playPrev;
+    window.toggleHDAudio = toggleHDAudio;
+    window.openSongActionMenu = openSongActionMenu;
+    window.closeSongActionMenu = closeSongActionMenu;
+    window.onSheetPlayNext = onSheetPlayNext;
+    window.onSheetToggleFav = onSheetToggleFav;
+    window.onSheetAddToPlaylist = onSheetAddToPlaylist;
+    window.onSheetDownload = onSheetDownload;
     window.seekToMs = function(ms) {
       if (player && player.seekTo) {
         player.seekTo(ms / 1000, true);

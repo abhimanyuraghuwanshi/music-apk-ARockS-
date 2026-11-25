@@ -53,10 +53,10 @@
         <div class="section-header">
           <h2>Your Recent</h2>
         </div>
-        <div class="horizontal-carousel" id="carouselRecent">
-          <div class="spotify-card skeleton-card"><div class="skeleton-box skeleton-img"></div><div class="skeleton-box skeleton-line title"></div><div class="skeleton-box skeleton-line artist"></div></div>
-          <div class="spotify-card skeleton-card"><div class="skeleton-box skeleton-img"></div><div class="skeleton-box skeleton-line title"></div><div class="skeleton-box skeleton-line artist"></div></div>
-          <div class="spotify-card skeleton-card"><div class="skeleton-box skeleton-img"></div><div class="skeleton-box skeleton-line title"></div><div class="skeleton-box skeleton-line artist"></div></div>
+        <div class="horizontal-carousel compact-recent-carousel" id="carouselRecent">
+          <div class="recent-square-card skeleton-card"><div class="recent-square-thumb-wrap skeleton-box"></div><div class="recent-square-meta"><div class="skeleton-box skeleton-line title" style="width:75%;margin-left:0;margin-right:0;"></div><div class="skeleton-box skeleton-line artist" style="width:45%;margin-left:0;margin-right:0;"></div></div></div>
+          <div class="recent-square-card skeleton-card"><div class="recent-square-thumb-wrap skeleton-box"></div><div class="recent-square-meta"><div class="skeleton-box skeleton-line title" style="width:75%;margin-left:0;margin-right:0;"></div><div class="skeleton-box skeleton-line artist" style="width:45%;margin-left:0;margin-right:0;"></div></div></div>
+          <div class="recent-square-card skeleton-card"><div class="recent-square-thumb-wrap skeleton-box"></div><div class="recent-square-meta"><div class="skeleton-box skeleton-line title" style="width:75%;margin-left:0;margin-right:0;"></div><div class="skeleton-box skeleton-line artist" style="width:45%;margin-left:0;margin-right:0;"></div></div></div>
         </div>
 
         <!-- 2. MOST LISTENED -->
@@ -284,6 +284,9 @@
         <div class="player-cover-view" id="playerCoverView">
           <div class="full-album-wrap" style="position: relative;">
             <img src="" class="full-album-img" id="fullAlbumImg" alt="Album Cover">
+            <button class="song-hd-toggle-btn" id="coverHDBtn" onclick="toggleHDAudio()" title="Toggle HD Audio">
+              <i class="fa-solid fa-bolt"></i> HD
+            </button>
             <button class="song-info-btn" id="openSongDetailsBtn" onclick="openSongDetailsModal()">
               <i class="fa-solid fa-circle-info"></i>
             </button>
@@ -390,6 +393,38 @@
         <div class="modal-actions">
           <button class="modal-btn modal-btn-cancel" onclick="closeModal('addToPlaylistModal')">Close</button>
           <button class="modal-btn modal-btn-confirm" onclick="openCreatePlaylistModal()">+ New Playlist</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: Song Options Action Sheet (3-Dots Menu) -->
+    <div class="modal-overlay sheet-overlay" id="songActionMenuModal" onclick="closeSongActionMenu()">
+      <div class="song-action-sheet" onclick="event.stopPropagation()">
+        <div class="sheet-drag-handle"></div>
+        <div class="sheet-song-preview">
+          <img src="" id="sheetSongThumb" class="sheet-song-thumb" alt="Track">
+          <div class="sheet-song-meta">
+            <div class="sheet-song-title" id="sheetSongTitle">Song Title</div>
+            <div class="sheet-song-artist" id="sheetSongArtist">Artist Name</div>
+          </div>
+        </div>
+        <div class="sheet-actions-list">
+          <button class="sheet-action-item" id="sheetPlayNextBtn" onclick="onSheetPlayNext()">
+            <div class="sheet-action-icon"><i class="fa-solid fa-forward"></i></div>
+            <div class="sheet-action-label">Play Next</div>
+          </button>
+          <button class="sheet-action-item" id="sheetFavBtn" onclick="onSheetToggleFav()">
+            <div class="sheet-action-icon" id="sheetFavIcon"><i class="fa-regular fa-heart"></i></div>
+            <div class="sheet-action-label" id="sheetFavLabel">Like Song</div>
+          </button>
+          <button class="sheet-action-item" id="sheetPlaylistBtn" onclick="onSheetAddToPlaylist()">
+            <div class="sheet-action-icon"><i class="fa-solid fa-plus"></i></div>
+            <div class="sheet-action-label">Add to Playlist</div>
+          </button>
+          <button class="sheet-action-item" id="sheetDownloadBtn" onclick="onSheetDownload()">
+            <div class="sheet-action-icon"><i class="fa-solid fa-arrow-down-to-bracket"></i></div>
+            <div class="sheet-action-label">Download Offline</div>
+          </button>
         </div>
       </div>
     </div>

@@ -507,6 +507,102 @@
       height: 0;
     }
 
+    /* Handy Compact Square Recent Carousel & Cards */
+    .compact-recent-carousel {
+      gap: 10px;
+      padding: 2px 2px 10px 2px;
+      margin-bottom: 2px;
+    }
+    .recent-square-card {
+      flex: 0 0 102px;
+      width: 102px;
+      scroll-snap-align: start;
+      background: rgba(24, 25, 30, 0.7);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 8px;
+      padding: 0 0 6px 0;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.22s cubic-bezier(0.2, 0.9, 0.3, 1);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+    }
+    .recent-square-card:hover, .recent-square-card:active {
+      background: rgba(38, 40, 50, 0.9);
+      border-color: rgba(30, 215, 96, 0.4);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.55);
+    }
+    .recent-square-thumb-wrap {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      position: relative;
+      background: #1c1c22;
+      overflow: hidden;
+      border-radius: 8px 8px 0 0;
+    }
+    .recent-square-thumb {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.3s ease;
+    }
+    .recent-square-card:hover .recent-square-thumb {
+      transform: scale(1.05);
+    }
+    .recent-square-play-badge {
+      position: absolute;
+      bottom: 6px;
+      right: 6px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--spotify-green);
+      color: #000000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: all 0.2s cubic-bezier(0.2, 0.9, 0.3, 1);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+    }
+    .recent-square-card:hover .recent-square-play-badge,
+    .recent-square-card:active .recent-square-play-badge {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .recent-square-meta {
+      padding: 6px 7px 2px 7px;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .recent-square-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.25;
+      margin-bottom: 2px;
+    }
+    .recent-square-artist {
+      font-size: 10px;
+      color: var(--spotify-subtext);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.2;
+    }
+
     .spotify-card {
       flex: 0 0 calc((100% - 14px) / 2.35);
       min-width: 124px;
@@ -788,7 +884,7 @@
     .row-actions {
       display: flex;
       align-items: center;
-      gap: 2px;
+      gap: 4px;
       margin-left: auto;
       flex-shrink: 0;
     }
@@ -797,19 +893,31 @@
       background: none;
       border: none;
       color: var(--spotify-subtext);
-      font-size: 14px;
-      padding: 7px 6px;
+      font-size: 15px;
+      width: 38px;
+      height: 38px;
+      min-width: 38px;
+      min-height: 38px;
+      padding: 0;
+      margin: 0;
       cursor: pointer;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: all 0.2s;
-      border-radius: var(--radius-full);
+      border-radius: 50%;
+      position: relative;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.18s ease, color 0.18s ease, transform 0.15s ease;
     }
     .row-action-btn:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.12);
+    }
+    .row-action-btn:active {
       color: var(--spotify-green);
-      background: rgba(255, 255, 255, 0.08);
-      transform: scale(1.15);
+      background: rgba(255, 255, 255, 0.2);
+      transform: scale(0.92);
     }
     .row-action-btn.active {
       color: var(--spotify-green) !important;
@@ -1405,6 +1513,59 @@
     }
 
     /* Track Metadata Info Modal & Floating Button */
+    .song-hd-toggle-btn {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      padding: 0 11px;
+      height: 32px;
+      border-radius: var(--radius-full);
+      background: rgba(18, 18, 18, 0.75);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: rgba(255, 255, 255, 0.7);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+      z-index: 10;
+      user-select: none;
+    }
+    .song-hd-toggle-btn i {
+      font-size: 10px;
+      color: var(--spotify-subtext);
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.3s ease;
+    }
+    .song-hd-toggle-btn.active {
+      background: rgba(30, 215, 96, 0.25);
+      border-color: var(--spotify-green);
+      color: var(--spotify-green);
+      box-shadow: 0 0 20px rgba(30, 215, 96, 0.5), inset 0 0 8px rgba(30, 215, 96, 0.2);
+      transform: scale(1.05);
+      animation: hdPulseGlow 1.8s infinite alternate ease-in-out;
+    }
+    .song-hd-toggle-btn.active i {
+      color: var(--spotify-green);
+      transform: rotate(12deg) scale(1.15);
+    }
+    .song-hd-toggle-btn:active {
+      transform: scale(0.92) !important;
+    }
+    @keyframes hdPulseGlow {
+      0% {
+        box-shadow: 0 0 12px rgba(30, 215, 96, 0.35);
+      }
+      100% {
+        box-shadow: 0 0 24px rgba(30, 215, 96, 0.65), 0 0 6px rgba(255, 255, 255, 0.2);
+      }
+    }
+
     .song-info-btn {
       position: absolute;
       bottom: 12px;
@@ -2117,6 +2278,107 @@
       -webkit-overflow-scrolling: touch;
     }
     .modal-overlay.active { display: flex; }
+
+    /* Bottom Action Sheet (3-Dots Menu) */
+    .modal-overlay.sheet-overlay {
+      align-items: flex-end;
+      padding: 0;
+      background: rgba(0, 0, 0, 0.75);
+    }
+    .song-action-sheet {
+      width: 100%;
+      background: #181818;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 24px 24px 0 0;
+      padding: 12px 18px 28px 18px;
+      box-shadow: 0 -15px 40px rgba(0, 0, 0, 0.8);
+      transform: translateY(100%);
+      transition: transform 0.3s cubic-bezier(0.2, 0.95, 0.3, 1);
+      box-sizing: border-box;
+    }
+    .modal-overlay.active .song-action-sheet {
+      transform: translateY(0);
+    }
+    .sheet-drag-handle {
+      width: 38px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 4px;
+      margin: 0 auto 14px auto;
+    }
+    .sheet-song-preview {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 8px;
+    }
+    .sheet-song-thumb {
+      width: 46px;
+      height: 46px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #282828;
+      flex-shrink: 0;
+    }
+    .sheet-song-meta {
+      flex: 1;
+      min-width: 0;
+    }
+    .sheet-song-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 3px;
+    }
+    .sheet-song-artist {
+      font-size: 12px;
+      color: var(--spotify-subtext);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sheet-actions-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .sheet-action-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      padding: 13px 12px;
+      background: none;
+      border: none;
+      border-radius: 12px;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s ease;
+    }
+    .sheet-action-item:hover, .sheet-action-item:active {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--spotify-green);
+    }
+    .sheet-action-icon {
+      width: 22px;
+      font-size: 16px;
+      color: var(--spotify-subtext);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.2s;
+    }
+    .sheet-action-item:hover .sheet-action-icon, .sheet-action-item:active .sheet-action-icon {
+      color: var(--spotify-green);
+    }
     .modal-dialog {
       background: #242424;
       border: 1px solid var(--spotify-border);

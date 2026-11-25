@@ -60,6 +60,9 @@
         updatePlayIcons();
         startProgressTracking();
         checkAndBypassAds();
+        if (isHDQuality && player && player.setPlaybackQuality) {
+          try { player.setPlaybackQuality('hd1080'); } catch(e) {}
+        }
         notifyNativePlayback(true);
       } else if (event.data === YT.PlayerState.PAUSED) {
         isPlaying = false;

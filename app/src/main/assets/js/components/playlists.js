@@ -53,10 +53,10 @@
               <button class="row-action-btn" onclick="event.stopPropagation(); setAsPlayNext(JSON.parse(decodeURIComponent('${safe}')))" title="Play Next">
                 <i class="fa-solid fa-forward"></i>
               </button>
-              <button class="row-action-btn heart-btn ${isFav ? 'active' : ''}" onclick="event.stopPropagation(); toggleHeartForSong(JSON.parse(decodeURIComponent('${safe}')))" title="Favorite">
-                <i class="${isFav ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
+              <button class="row-action-btn" onclick="event.stopPropagation(); openSongActionMenu(JSON.parse(decodeURIComponent('${safe}')))" title="More Options">
+                <i class="fa-solid fa-ellipsis-vertical"></i>
               </button>
-              <button class="row-action-btn" onclick="event.stopPropagation(); removeSongFromPlaylist('${pl.id}', '${song.id}')" title="Remove">
+              <button class="row-action-btn" onclick="event.stopPropagation(); removeSongFromPlaylist('${pl.id}', '${song.id}')" title="Remove from Playlist">
                 <i class="fa-solid fa-xmark"></i>
               </button>
             </div>

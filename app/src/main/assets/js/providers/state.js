@@ -9,6 +9,7 @@
     let isShuffle = false;
     let repeatMode = 'off';
     let autoplayEnabled = true;
+    let isHDQuality = JSON.parse(localStorage.getItem('my_music_hd_quality') || 'false');
 
     // Scrubber drag-and-seek state
     let isScrubbing = false;

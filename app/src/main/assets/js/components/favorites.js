@@ -73,11 +73,8 @@
                 <button class="row-action-btn" onclick="event.stopPropagation(); setAsPlayNext(JSON.parse(decodeURIComponent('${safe}')))" title="Play Next">
                   <i class="fa-solid fa-forward"></i>
                 </button>
-                <button class="row-action-btn" onclick="event.stopPropagation(); openAddToPlaylist(JSON.parse(decodeURIComponent('${safe}')))" title="Add to Playlist">
-                  <i class="fa-solid fa-plus"></i>
-                </button>
-                <button class="row-action-btn active heart-btn" onclick="event.stopPropagation(); toggleHeartForSong(JSON.parse(decodeURIComponent('${safe}')))" title="Favorite">
-                  <i class="fa-solid fa-heart"></i>
+                <button class="row-action-btn" onclick="event.stopPropagation(); openSongActionMenu(JSON.parse(decodeURIComponent('${safe}')))" title="More Options">
+                  <i class="fa-solid fa-ellipsis-vertical"></i>
                 </button>
               </div>
             </div>
