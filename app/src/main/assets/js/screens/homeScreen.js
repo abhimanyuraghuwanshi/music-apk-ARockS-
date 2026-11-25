@@ -117,7 +117,7 @@
           return;
         }
         carouselEl.innerHTML = `<div style="padding: 16px; color: var(--spotify-subtext); font-size: 13px;"><i class="fa-solid fa-spinner fa-spin" style="color:var(--spotify-green);"></i> Loading...</div>`;
-        fetch('/api/search?q=' + encodeURIComponent('Most Streamed Songs Billboard Top Hits 2026'))
+        fetch('/api/search?q=' + encodeURIComponent('top trending song'))
           .then(res => res.json())
           .then(data => {
             const results = (data.results || []);

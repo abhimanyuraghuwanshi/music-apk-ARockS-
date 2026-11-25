@@ -1,12 +1,12 @@
     :root {
-      --spotify-bg: #858585;
-      --spotify-card: rgba(40, 42, 48, 0.7);
-      --spotify-card-hover: rgba(55, 57, 65, 0.85);
+      --spotify-bg: #1e2024;
+      --spotify-card: rgba(36, 38, 44, 0.75);
+      --spotify-card-hover: rgba(48, 51, 60, 0.88);
       --spotify-green: #1ed760;
       --spotify-green-hover: #1fdf64;
-      --spotify-text: #ffffff;
-      --spotify-subtext: #d8d8d8;
-      --spotify-border: rgba(255, 255, 255, 0.14);
+      --spotify-text: #f0f2f5;
+      --spotify-subtext: #a0a4ae;
+      --spotify-border: rgba(255, 255, 255, 0.08);
       --radius-sm: 8px;
       --radius-md: 12px;
       --radius-lg: 16px;
@@ -22,7 +22,7 @@
     }
 
     body {
-      background: #858585;
+      background: #18191c;
       color: var(--spotify-text);
       display: flex;
       justify-content: center;
@@ -36,7 +36,7 @@
       max-width: 480px;
       height: 95vh;
       max-height: 960px;
-      background: #858585;
+      background: #1e2024;
       border-radius: 36px;
       border: 1px solid var(--spotify-border);
       box-shadow: 0 30px 80px rgba(0, 0, 0, 0.95);
@@ -52,7 +52,7 @@
       body {
         align-items: flex-start;
         height: 100%;
-        background: #858585;
+        background: #18191c;
       }
       .app-container {
         max-width: 100%;
@@ -61,7 +61,7 @@
         border-radius: 0;
         border: none;
         box-shadow: none;
-        background: #858585;
+        background: #1e2024;
       }
       /* Remove side gutters on mobile so search & library lists use entire screen width */
       .view-panel {
@@ -238,9 +238,9 @@
       align-items: center;
       justify-content: space-between;
       padding: calc(env(safe-area-inset-top, 0px) + 38px) 20px 14px 20px;
-      background: #737373;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+      background: linear-gradient(135deg, #0b1a12 0%, #11261b 45%, #18221c 70%, #1e2024 100%);
+      border-bottom: 1px solid rgba(30, 215, 96, 0.15);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), 0 1px 0 rgba(167, 243, 208, 0.08) inset;
       z-index: 10;
     }
 
@@ -258,7 +258,7 @@
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 4px 14px rgba(30, 215, 96, 0.3);
     }
 
     .spotify-logo-icon img {
@@ -286,7 +286,7 @@
     .app-name .brand-tail-green {
       font-size: 22px;
       font-weight: 800;
-      color: #ffffff;
+      color: var(--spotify-green);
       letter-spacing: -0.3px;
     }
 
@@ -1305,6 +1305,18 @@
       transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.25, 1), opacity 0.25s ease;
       overflow: hidden;
     }
+    .mini-hero-bg {
+      position: absolute;
+      inset: -20px;
+      background-size: cover;
+      background-position: center;
+      filter: blur(30px) saturate(2);
+      -webkit-filter: blur(30px) saturate(2);
+      opacity: 0.28;
+      pointer-events: none;
+      z-index: 0;
+      transition: opacity 0.5s ease;
+    }
     .mini-player.active { display: flex; }
     .mini-progress-line {
       position: absolute;
@@ -1433,7 +1445,7 @@
       align-items: center;
       justify-content: center;
       padding: 0;
-      color: rgba(255, 255, 255, 0.7);
+      color: rgba(255, 255, 255, 0.6);
       background: transparent;
       border: none;
       cursor: pointer;
@@ -1453,7 +1465,7 @@
     .nav-btn i {
       font-size: 19px;
       transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.25s ease, filter 0.25s ease;
-      color: rgba(255, 255, 255, 0.7);
+      color: rgba(255, 255, 255, 0.6);
     }
     .nav-btn:hover i {
       color: #ffffff;
@@ -1485,6 +1497,7 @@
       transition: transform 0.48s cubic-bezier(0.19, 1, 0.22, 1), opacity 0.38s cubic-bezier(0.19, 1, 0.22, 1), border-radius 0.48s ease;
       border-radius: 44px;
       overflow: hidden;
+      box-sizing: border-box;
       will-change: transform, opacity, border-radius;
       pointer-events: none;
       opacity: 0;
@@ -1496,30 +1509,30 @@
       pointer-events: auto;
     }
 
-    /* Ambient Dynamic Artwork & Clean Gradient Background (Zero GPU strain, No flicker) */
+    /* Ambient Dynamic Artwork & Rich Fluid Gradient Background */
     .full-player-bg-artwork {
       position: absolute;
-      inset: 0;
+      inset: -40px;
       background-size: cover;
       background-position: center;
-      filter: blur(36px);
-      -webkit-filter: blur(36px);
+      filter: blur(52px) saturate(1.8);
+      -webkit-filter: blur(52px) saturate(1.8);
+      transform: scale(1.15);
       z-index: 0;
-      transition: opacity 0.5s ease;
+      transition: opacity 0.6s ease;
       pointer-events: none;
       opacity: 0;
     }
     .full-player-bg-artwork.loaded {
-      opacity: 0.55;
+      opacity: 0.78;
     }
 
     .full-player-bg-overlay {
       position: absolute;
       inset: 0;
       background:
-        radial-gradient(circle at 50% 15%, rgba(30, 215, 96, 0.22) 0%, transparent 60%),
-        radial-gradient(circle at 50% 85%, rgba(138, 43, 226, 0.18) 0%, transparent 65%),
-        linear-gradient(180deg, rgba(13, 13, 13, 0.5) 0%, rgba(13, 13, 13, 0.2) 35%, rgba(13, 13, 13, 0.95) 100%);
+        radial-gradient(circle at 50% 25%, rgba(0, 0, 0, 0.1) 0%, rgba(10, 11, 14, 0.5) 60%),
+        linear-gradient(180deg, rgba(8, 9, 12, 0.45) 0%, rgba(10, 11, 14, 0.25) 40%, rgba(8, 9, 12, 0.94) 95%);
       z-index: 1;
       pointer-events: none;
     }
@@ -1531,6 +1544,7 @@
         padding-bottom: max(20px, env(safe-area-inset-bottom, 20px));
         height: 100%;
         max-height: 100%;
+        box-sizing: border-box;
       }
     }
 
@@ -1547,11 +1561,12 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       margin-bottom: 14px;
       flex-shrink: 0;
       width: 100%;
       box-sizing: border-box;
+      height: 40px;
     }
     
     .view-mode-switcher {
@@ -1568,7 +1583,9 @@
       overflow: hidden;
       white-space: nowrap;
       flex: 1;
-      max-width: 190px;
+      max-width: 175px;
+      height: 38px;
+      box-sizing: border-box;
       justify-content: center;
     }
     .mode-tab-slider {
@@ -1595,15 +1612,16 @@
       color: var(--spotify-subtext);
       font-size: 11.5px;
       font-weight: 700;
-      padding: 5px 10px;
+      padding: 4px 5px;
       border-radius: var(--radius-full);
       cursor: pointer;
       transition: color 0.25s ease;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
       white-space: nowrap;
       flex: 1;
+      height: 100%;
       justify-content: center;
     }
     .mode-tab-btn:hover {
@@ -1618,30 +1636,59 @@
     .full-header-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-shrink: 0;
-      padding-right: 4px;
     }
     .full-header-actions .row-action-btn {
-      width: 32px;
-      height: 32px;
+      width: 36px;
+      height: 36px;
       display: flex;
       align-items: center;
       justify-content: center;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.08);
       color: var(--spotify-subtext);
-      font-size: 14px;
+      font-size: 15px;
       padding: 0;
       transition: all 0.2s ease;
       cursor: pointer;
     }
     .full-header-actions .row-action-btn:active {
       transform: scale(0.9);
-      background: rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.18);
     }
     .full-header-actions .row-action-btn#fullFavBtn.active {
       color: #1ed760;
+    }
+
+    /* Modern Crisp Outline Vector Icons for Player UI */
+    .ui-svg-icon {
+      width: 19px;
+      height: 19px;
+      color: inherit;
+      display: block;
+      transition: all 0.2s ease;
+    }
+    .ui-svg-icon-sm {
+      width: 15px;
+      height: 15px;
+      color: inherit;
+      display: block;
+      margin-right: 2px;
+    }
+    .ui-ctrl-svg {
+      width: 22px;
+      height: 22px;
+      color: inherit;
+      display: block;
+      transition: transform 0.2s ease;
+    }
+    .ui-ctrl-svg-lg {
+      width: 26px;
+      height: 26px;
+      color: inherit;
+      display: block;
+      transition: transform 0.2s ease;
     }
 
     /* Pull-to-Refresh Indicator */

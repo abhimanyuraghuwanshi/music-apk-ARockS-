@@ -75,6 +75,10 @@
       document.getElementById('miniThumb').src = song.thumbnail;
       document.getElementById('miniTitle').textContent = song.title;
       document.getElementById('miniArtist').textContent = song.artist;
+      const miniBg = document.getElementById('miniHeroBg');
+      if (miniBg) {
+        miniBg.style.backgroundImage = song.thumbnail ? `url("${song.thumbnail}")` : 'none';
+      }
       document.getElementById('miniPlayer').classList.add('active');
 
       document.getElementById('fullAlbumImg').src = song.thumbnail;
@@ -192,25 +196,33 @@
 
     function updateRepeatUI() {
       const btn = document.getElementById('repeatModeBtn');
-      const badge = document.getElementById('repeatOneBadge');
       if (!btn) return;
+
+      const repeatSvg = `
+        <svg class="ui-ctrl-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="17 1 21 5 17 9"></polyline>
+          <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+          <polyline points="7 23 3 19 7 15"></polyline>
+          <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+        </svg>
+      `;
 
       if (repeatMode === 'one') {
         btn.classList.add('active');
         btn.style.color = 'var(--spotify-green)';
-        btn.innerHTML = '<i class="fa-solid fa-repeat"></i><span style="position:absolute; font-size:9px; font-weight:900; background:var(--spotify-green); color:#000; border-radius:50%; width:13px; height:13px; line-height:13px; text-align:center; top:4px; right:4px;">1</span>';
+        btn.innerHTML = `${repeatSvg}<span style="position:absolute; font-size:9px; font-weight:900; background:var(--spotify-green); color:#000; border-radius:50%; width:13px; height:13px; line-height:13px; text-align:center; top:4px; right:4px;">1</span>`;
         btn.title = 'Repeat Current';
         showToast('Repeat Current');
       } else if (repeatMode === 'all') {
         btn.classList.add('active');
         btn.style.color = 'var(--spotify-green)';
-        btn.innerHTML = '<i class="fa-solid fa-repeat"></i>';
+        btn.innerHTML = repeatSvg;
         btn.title = 'Repeat All';
         showToast('Repeat All');
       } else {
         btn.classList.remove('active');
         btn.style.color = '';
-        btn.innerHTML = '<i class="fa-solid fa-repeat"></i>';
+        btn.innerHTML = repeatSvg;
         btn.title = 'Repeat Off';
         showToast('Repeat Off');
       }
@@ -261,8 +273,14 @@
         requestAnimationFrame(() => {
           const listEl = document.getElementById('queueListScroll');
           const currentItem = listEl ? listEl.querySelector('.queue-item.current-now') : null;
-          if (currentItem) {
-            currentItem.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          if (currentItem && listEl) {
+            const itemOffset = currentItem.offsetTop;
+            const itemHeight = currentItem.offsetHeight;
+            const containerHeight = listEl.clientHeight;
+            listEl.scrollTo({
+              top: Math.max(0, itemOffset - (containerHeight / 2) + (itemHeight / 2)),
+              behavior: 'smooth'
+            });
           } else if (listEl) {
             listEl.scrollTop = 0;
           }
