@@ -99,13 +99,13 @@
       content: none !important;
     }
 
-    /* App Launch Zoom Splash Screen Animation */
+    /* App Launch Zoom Splash Screen Animation (Exact matching user design) */
     .app-splash-overlay {
       position: fixed;
       inset: 0;
       width: 100vw;
       height: 100vh;
-      background: radial-gradient(circle at 50% 50%, #0d281a 0%, #06110b 60%, #020503 100%);
+      background: #050706;
       z-index: 999999;
       display: flex;
       align-items: center;
@@ -113,78 +113,58 @@
       pointer-events: all;
       overflow: hidden;
     }
-    .splash-logo-container {
-      width: 130px;
-      height: 130px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-    }
-    .splash-logo-img {
+    .splash-svg-ov {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
-      object-fit: contain;
-      filter: drop-shadow(0 0 25px rgba(30, 215, 96, 0.45));
     }
-    .app-splash-overlay.go .splash-logo-container {
-      animation: splashLogoEntranceAndZoom 2.1s cubic-bezier(0.65, 0, 0.9, 0.45) forwards;
+    .splash-svg-ov .A, .splash-svg-ov .l {
+      opacity: 0;
     }
-    .app-splash-overlay.go {
-      animation: splashFadeOut 0.35s ease 2.0s forwards;
+    .splash-svg-ov .zoom {
+      transform-box: view-box;
+      transform-origin: 200px 470px;
+    }
+    .app-splash-overlay.go .A {
+      animation: splashIn 0.7s ease-out 0.1s both, splashFly 0.8s cubic-bezier(0.5, 0, 0.9, 0.4) 1.1s forwards;
+    }
+    .app-splash-overlay.go .l {
+      animation: splashIn 0.6s ease-out both, splashDrop 0.8s cubic-bezier(0.5, 0, 0.9, 0.4) forwards;
+      animation-delay: calc(0.3s + var(--i) * 0.07s), calc(1.1s + var(--i) * 0.05s);
+    }
+    .app-splash-overlay.go .zoom {
+      animation: splashZoom 1.5s cubic-bezier(0.65, 0, 0.9, 0.45) 1.7s both;
     }
     .app-splash-overlay.done {
       display: none !important;
       pointer-events: none;
     }
 
-    @keyframes splashLogoEntranceAndZoom {
-      0% {
-        opacity: 0;
-        transform: scale(0.6);
-      }
-      25% {
-        opacity: 1;
-        transform: scale(1.05);
-      }
-      45% {
-        opacity: 1;
-        transform: scale(1);
-      }
-      70% {
-        opacity: 1;
-        transform: scale(1.15);
-      }
-      100% {
-        opacity: 0;
-        transform: scale(38);
-        filter: drop-shadow(0 0 80px rgba(30, 215, 96, 0.9)) blur(2px);
-      }
+    @keyframes splashIn {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: none; }
     }
-
-    @keyframes splashFadeOut {
-      0% {
-        opacity: 1;
-      }
-      100% {
-        opacity: 0;
-        visibility: hidden;
-      }
+    @keyframes splashFly {
+      from { opacity: 1; transform: none; }
+      to { opacity: 1; transform: translateY(-900px); }
+    }
+    @keyframes splashDrop {
+      from { opacity: 1; transform: none; }
+      to { opacity: 1; transform: translateY(700px); }
+    }
+    @keyframes splashZoom {
+      from { transform: scale(1); }
+      to { transform: scale(48); }
     }
 
     /* Emergence animation for appFrame when splash completes */
     .app-container.app-emerging {
-      animation: homeEmerge 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation: homeEmerge 1.5s ease-out 1.7s both;
     }
     @keyframes homeEmerge {
-      0% {
-        opacity: 0;
-        transform: scale(0.92);
-      }
-      100% {
-        opacity: 1;
-        transform: scale(1);
-      }
+      from { transform: scale(0.9); }
+      to { transform: scale(1); }
     }
 
     /* Toast Popup: Responsive, Clean & Compact */
@@ -255,26 +235,26 @@
     }
 
     .app-name {
-      font-size: 20px;
+      font-size: 21px;
       font-weight: 700;
       letter-spacing: -0.3px;
       display: flex;
       align-items: baseline;
+      gap: 0px;
     }
 
     .app-name .brand-lead {
-      font-size: 24px;
-      font-weight: 900;
+      font-size: 22px;
+      font-weight: 800;
       color: #ffffff;
-      margin-right: 1px;
       letter-spacing: -0.3px;
     }
 
-    .app-name .brand-tail {
-      font-size: 19px;
-      font-weight: 700;
-      color: #ffffff;
-      letter-spacing: -0.2px;
+    .app-name .brand-tail-green {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--spotify-green);
+      letter-spacing: -0.3px;
     }
 
     .top-actions {

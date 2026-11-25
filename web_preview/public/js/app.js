@@ -107,10 +107,14 @@
     const splashEl = document.getElementById('appSplashScreen');
     const appFrameEl = document.getElementById('appFrame');
     if (splashEl) {
-      setTimeout(() => {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
         splashEl.classList.add('done');
-        if (appFrameEl) appFrameEl.classList.add('app-emerging');
-      }, 2350);
+      } else {
+        setTimeout(() => {
+          splashEl.classList.add('done');
+          if (appFrameEl) appFrameEl.classList.add('app-emerging');
+        }, 3250);
+      }
     }
 
     setTimeout(() => updateNavBubblePosition(false), 50);

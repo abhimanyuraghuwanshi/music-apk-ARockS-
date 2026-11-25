@@ -13,11 +13,37 @@
 <body>
 
   <div class="app-container" id="appFrame">
-    <!-- App Launch Animated Splash Screen -->
+    <!-- App Launch Animated Splash Screen (Exact SVG zoom-through matching design) -->
     <div id="appSplashScreen" class="app-splash-overlay go" aria-label="ARocks Launching">
-      <div class="splash-logo-container">
-        <img src="assets/app_icon.png" class="splash-logo-img" alt="ARocks Icon">
-      </div>
+      <svg class="splash-svg-ov" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="800">
+            <rect width="400" height="800" fill="#fff"/>
+            <g class="zoom" fill="#000">
+              <rect x="103" y="445" width="26" height="50" rx="13"/><rect x="145" y="425" width="26" height="90" rx="13"/><rect x="187" y="400" width="26" height="140" rx="13"/><rect x="229" y="425" width="26" height="90" rx="13"/><rect x="271" y="445" width="26" height="50" rx="13"/>
+            </g>
+          </mask>
+          <clipPath id="rh"><rect x="0" y="-80" width="80" height="160"/></clipPath>
+        </defs>
+        <rect width="400" height="800" fill="#0b1a12" mask="url(#m)"/>
+        <g class="zoom" fill="none" stroke="#1ed760" stroke-width="3" vector-effect="non-scaling-stroke">
+          <rect x="103" y="445" width="26" height="50" rx="13" vector-effect="non-scaling-stroke"/><rect x="145" y="425" width="26" height="90" rx="13" vector-effect="non-scaling-stroke"/><rect x="187" y="400" width="26" height="140" rx="13" vector-effect="non-scaling-stroke"/><rect x="229" y="425" width="26" height="90" rx="13" vector-effect="non-scaling-stroke"/><rect x="271" y="445" width="26" height="50" rx="13" vector-effect="non-scaling-stroke"/>
+        </g>
+        <g class="A"><g transform="translate(200 300) scale(1.7)">
+          <path d="M0 -56 L54 56 L0 34 L-54 56 Z M0 -14 L12 18 L-12 18 Z" fill="#1ed760" fill-rule="evenodd"/>
+          <path d="M0 -56 L54 56 L0 34 L-54 56 Z M0 -14 L12 18 L-12 18 Z" fill="#0f9a45" fill-rule="evenodd" clip-path="url(#rh)"/>
+        </g></g>
+        <g font-family="Outfit,system-ui,sans-serif" font-weight="600">
+          <g class="l" style="--i:0"><g transform="translate(122 596) scale(.5)"><path d="M0 -56 L54 56 L0 34 L-54 56 Z M0 -14 L12 18 L-12 18 Z" fill="#1ed760" fill-rule="evenodd"/><path d="M0 -56 L54 56 L0 34 L-54 56 Z M0 -14 L12 18 L-12 18 Z" fill="#0f9a45" fill-rule="evenodd" clip-path="url(#rh)"/></g></g>
+          <text class="l" style="--i:1" x="158" y="624" font-size="54" fill="#f3f7f4">R</text>
+          <text class="l" style="--i:2" x="193" y="624" font-size="54" fill="#f3f7f4">o</text>
+          <text class="l" style="--i:3" x="226" y="624" font-size="54" fill="#f3f7f4">c</text>
+          <text class="l" style="--i:4" x="255" y="624" font-size="54" fill="#f3f7f4">k</text>
+          <text class="l" style="--i:5" x="285" y="624" font-size="54" fill="#1ed760">S</text>
+          <rect class="l" style="--i:6" x="150" y="644" width="100" height="3" rx="1.5" fill="#1ed760"/>
+          <text class="l" style="--i:7" x="200" y="676" text-anchor="middle" font-size="14" font-weight="400" letter-spacing="5" fill="#8b9a91">ABHIMANYU ROCKS</text>
+        </g>
+      </svg>
     </div>
 
     <!-- Toast Popup Notification (No icon, compact clean text) -->
@@ -31,7 +57,9 @@
         <div class="spotify-logo-icon">
           <img src="assets/app_icon.png" alt="ARocks Logo" />
         </div>
-        <div class="app-name"><span class="brand-lead">A</span><span class="brand-tail">Rocks</span></div>
+        <div class="app-name">
+          <span class="brand-lead">Rock</span><span class="brand-tail-green">S</span>
+        </div>
       </div>
       <div class="top-actions">
         <button class="header-sleep-badge" id="headerSleepBadge" onclick="openSleepTimerModal()" title="Sleep Timer">
