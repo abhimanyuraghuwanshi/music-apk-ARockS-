@@ -52,7 +52,8 @@
         closePlaylistDetail();
 
         if (targetViewId === 'viewLibrary') {
-          switchLibrarySubTab('subPlaylists');
+          switchLibrarySubTab(currentLibrarySubTab || 'subDownloaded');
+          if (window.renderDownloadedSongs) renderDownloadedSongs();
           renderPlaylists();
           renderFavorites();
           renderHistory();

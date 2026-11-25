@@ -126,6 +126,8 @@ class MainActivity : ComponentActivity() {
                         return handleSuggestionsRequest(url)
                     } else if (url.contains("/api/details")) {
                         return handleDetailsRequest(url)
+                    } else if (url.contains("/api/stream")) {
+                        return handleStreamRequest(url)
                     } else if (url.contains("/api/related")) {
                         return handleRelatedRequest(url)
                     }
@@ -242,6 +244,27 @@ class MainActivity : ComponentActivity() {
                 put("id", id)
                 put("category", "Music")
             })
+        }
+        return createJsonResponse(responseJson.toString())
+    }
+
+    private fun handleStreamRequest(url: String): WebResourceResponse {
+        val id = extractQueryParam(url, "id")
+        val streamAudio = runBlocking(Dispatchers.IO) {
+            try {
+                if (id.isNotEmpty()) tubeClient.getAudioStream(id) else null
+            } catch (e: Exception) {
+                null
+            }
+        }
+
+        val responseJson = JSONObject().apply {
+            if (streamAudio != null) {
+                put("url", streamAudio.url)
+                put("mimeType", streamAudio.mimeType)
+                put("bitrate", streamAudio.bitrate)
+                put("contentLength", streamAudio.contentLength)
+            }
         }
         return createJsonResponse(responseJson.toString())
     }

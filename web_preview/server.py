@@ -266,6 +266,59 @@ class MusicAppHandler(http.server.SimpleHTTPRequestHandler):
             self.wfile.write(json.dumps({'details': details}).encode('utf-8'))
             return
 
+        elif path == '/api/stream':
+            vid = query_params.get('id', [''])[0]
+            stream_info = None
+            if vid:
+                try:
+                    p_url = 'https://www.youtube.com/youtubei/v1/player'
+                    p_payload = json.dumps({
+                        'context': {
+                            'client': {
+                                'clientName': 'ANDROID_VR',
+                                'clientVersion': '1.56.21',
+                                'deviceMake': 'Oculus',
+                                'deviceModel': 'Quest 3',
+                                'hl': 'en',
+                                'gl': 'US'
+                            }
+                        },
+                        'videoId': vid
+                    }).encode('utf-8')
+                    p_req = urllib.request.Request(
+                        p_url,
+                        data=p_payload,
+                        headers={
+                            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
+                            'Content-Type': 'application/json'
+                        }
+                    )
+                    with urllib.request.urlopen(p_req, timeout=10) as resp:
+                        p_data = json.loads(resp.read().decode('utf-8'))
+                    adaptive = p_data.get('streamingData', {}).get('adaptiveFormats', [])
+                    best_url = None
+                    best_mime = 'audio/mp4'
+                    max_br = 0
+                    for fmt in adaptive:
+                        mime = fmt.get('mimeType', '')
+                        if mime.startswith('audio/'):
+                            br = fmt.get('bitrate', 0)
+                            u = fmt.get('url')
+                            if u and br > max_br:
+                                max_br = br
+                                best_url = u
+                                best_mime = mime
+                    if best_url:
+                        stream_info = {'url': best_url, 'mimeType': best_mime, 'bitrate': max_br}
+                except Exception as ex:
+                    print("Stream fetch error:", ex)
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json')
+            self.send_header('Access-Control-Allow-Origin', '*')
+            self.end_headers()
+            self.wfile.write(json.dumps(stream_info or {}).encode('utf-8'))
+            return
+
         elif path == '/api/trending':
             data = fetch_youtube_search('Top Music Hits 2026')
             self.send_response(200)

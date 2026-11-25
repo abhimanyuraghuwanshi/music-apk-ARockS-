@@ -96,5 +96,12 @@
     renderPlaylists();
     renderFavorites();
     renderHistory();
+    if (window.initOfflineDatabase) {
+      window.initOfflineDatabase().then(() => {
+        if (window.checkColdStartNetworkAndRoute) {
+          window.checkColdStartNetworkAndRoute();
+        }
+      });
+    }
     setTimeout(() => updateNavBubblePosition(false), 50);
     window.addEventListener('resize', () => updateNavBubblePosition(false));

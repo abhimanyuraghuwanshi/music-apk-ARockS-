@@ -117,6 +117,10 @@
       if (!actionSheetCurrentSong) return;
       const s = actionSheetCurrentSong;
       closeSongActionMenu();
-      showToast('Download started for: ' + (s.title.length > 20 ? s.title.slice(0, 20) + '...' : s.title));
+      if (window.startDownloadSong) {
+        window.startDownloadSong(s);
+      } else {
+        showToast('Download started for: ' + (s.title.length > 20 ? s.title.slice(0, 20) + '...' : s.title));
+      }
     }
 
