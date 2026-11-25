@@ -16,17 +16,33 @@
   <div id="appSplashScreen" class="app-splash-overlay go" aria-label="ARocks Launching">
     <svg class="splash-svg-ov" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <defs>
+        <!-- Mask: initially opaque white, middle bar cut out when zoom begins -->
         <mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="800">
           <rect width="400" height="800" fill="#fff"/>
+          <!-- Only the middle bar punches a hole through to the home screen -->
           <g class="zoom" fill="#000">
-            <rect x="103" y="445" width="26" height="50" rx="13"/><rect x="145" y="425" width="26" height="90" rx="13"/><rect x="187" y="400" width="26" height="140" rx="13"/><rect x="229" y="425" width="26" height="90" rx="13"/><rect x="271" y="445" width="26" height="50" rx="13"/>
+            <rect class="mask-center-bar" x="187" y="400" width="26" height="140" rx="13"/>
           </g>
         </mask>
         <clipPath id="rh"><rect x="0" y="-80" width="80" height="160"/></clipPath>
       </defs>
+      <!-- Background curtain -->
       <rect width="400" height="800" fill="#0b1a12" mask="url(#m)"/>
-      <g class="zoom" fill="none" stroke="#1ed760" stroke-width="3" vector-effect="non-scaling-stroke">
-        <rect x="103" y="445" width="26" height="50" rx="13" vector-effect="non-scaling-stroke"/><rect x="145" y="425" width="26" height="90" rx="13" vector-effect="non-scaling-stroke"/><rect x="187" y="400" width="26" height="140" rx="13" vector-effect="non-scaling-stroke"/><rect x="229" y="425" width="26" height="90" rx="13" vector-effect="non-scaling-stroke"/><rect x="271" y="445" width="26" height="50" rx="13" vector-effect="non-scaling-stroke"/>
+
+      <!-- Sound waves: outer bars are dark solid fills; middle bar has distinctive light mint green color -->
+      <g class="sound-bars" vector-effect="non-scaling-stroke">
+        <!-- Outer left bars (dark solid fill, blank behind) -->
+        <rect class="bar-outer bar-1" x="103" y="445" width="26" height="50" rx="13" fill="#0a0f0c" stroke="#1ed760" stroke-width="3"/>
+        <rect class="bar-outer bar-2" x="145" y="425" width="26" height="90" rx="13" fill="#0a0f0c" stroke="#1ed760" stroke-width="3"/>
+        
+        <!-- Outer right bars (dark solid fill, blank behind) -->
+        <rect class="bar-outer bar-4" x="229" y="425" width="26" height="90" rx="13" fill="#0a0f0c" stroke="#1ed760" stroke-width="3"/>
+        <rect class="bar-outer bar-5" x="271" y="445" width="26" height="50" rx="13" fill="#0a0f0c" stroke="#1ed760" stroke-width="3"/>
+      </g>
+
+      <!-- Center zoom bar: distinct pale mint accent fill initially, then zooms open to reveal home -->
+      <g class="zoom center-zoom-group">
+        <rect class="bar-center" x="187" y="400" width="26" height="140" rx="13" stroke="#a7f3d0" stroke-width="3.5" fill="#a7f3d0"/>
       </g>
       <g class="A"><g transform="translate(200 300) scale(1.7)">
         <path d="M0 -56 L54 56 L0 34 L-54 56 Z M0 -14 L12 18 L-12 18 Z" fill="#1ed760" fill-rule="evenodd"/>
