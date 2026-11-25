@@ -128,6 +128,8 @@ class MainActivity : ComponentActivity() {
                         return handleDetailsRequest(url)
                     } else if (url.contains("/api/stream")) {
                         return handleStreamRequest(url)
+                    } else if (url.contains("/api/download-audio")) {
+                        return handleDownloadAudioProxy(url)
                     } else if (url.contains("/api/related")) {
                         return handleRelatedRequest(url)
                     }
@@ -267,6 +269,33 @@ class MainActivity : ComponentActivity() {
             }
         }
         return createJsonResponse(responseJson.toString())
+    }
+
+    private fun handleDownloadAudioProxy(url: String): WebResourceResponse {
+        val id = extractQueryParam(url, "id")
+        return runBlocking(Dispatchers.IO) {
+            try {
+                val streamAudio = if (id.isNotEmpty()) tubeClient.getAudioStream(id) else null
+                if (streamAudio != null && streamAudio.url.isNotEmpty()) {
+                    val conn = java.net.URL(streamAudio.url).openConnection() as java.net.HttpURLConnection
+                    conn.setRequestProperty("User-Agent", "Mozilla/5.0")
+                    conn.connectTimeout = 15000
+                    conn.readTimeout = 25000
+                    val mime = streamAudio.mimeType.ifEmpty { "audio/mp4" }
+                    val response = WebResourceResponse(mime, "UTF-8", conn.inputStream)
+                    response.responseHeaders = mapOf(
+                        "Access-Control-Allow-Origin" to "*",
+                        "Content-Type" to mime
+                    )
+                    response
+                } else {
+                    WebResourceResponse("text/plain", "UTF-8", 404, "Not Found", mapOf(), ByteArrayInputStream(ByteArray(0)))
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "Download audio proxy error", e)
+                WebResourceResponse("text/plain", "UTF-8", 500, "Error", mapOf(), ByteArrayInputStream(ByteArray(0)))
+            }
+        }
     }
 
     private fun handleRelatedRequest(url: String): WebResourceResponse {

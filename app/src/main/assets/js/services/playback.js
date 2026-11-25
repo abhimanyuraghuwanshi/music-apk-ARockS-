@@ -1,5 +1,12 @@
     // --- Playback Management ---
     function playSong(song, addToQueue = true, context = null) {
+      if (offlineAudioPlayer && offlineAudioPlayer.src) {
+        try {
+          offlineAudioPlayer.pause();
+          offlineAudioPlayer.src = '';
+        } catch (e) {}
+      }
+
       currentSong = song;
 
       hasPlayedMusicThisSession = true;
@@ -78,6 +85,16 @@
     }
 
     function togglePlayPause() {
+      // If offline HTML5 audio is active
+      if (offlineAudioPlayer && offlineAudioPlayer.src) {
+        if (isPlaying) {
+          offlineAudioPlayer.pause();
+        } else {
+          offlineAudioPlayer.play().catch(e => console.warn(e));
+        }
+        return;
+      }
+
       if (!player) return;
       if (isPlaying) {
         player.pauseVideo();

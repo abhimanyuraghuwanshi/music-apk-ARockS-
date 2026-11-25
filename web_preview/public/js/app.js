@@ -103,5 +103,15 @@
         }
       });
     }
+    // Handle Zoom-through Splash Screen Dismissal & Home emergence
+    const splashEl = document.getElementById('appSplashScreen');
+    const appFrameEl = document.getElementById('appFrame');
+    if (splashEl) {
+      setTimeout(() => {
+        splashEl.classList.add('done');
+        if (appFrameEl) appFrameEl.classList.add('app-emerging');
+      }, 2350);
+    }
+
     setTimeout(() => updateNavBubblePosition(false), 50);
     window.addEventListener('resize', () => updateNavBubblePosition(false));

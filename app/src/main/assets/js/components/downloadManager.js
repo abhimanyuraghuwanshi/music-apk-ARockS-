@@ -108,55 +108,51 @@ async function startDownloadSong(song) {
   }
 
   showToast(`Downloading: ${song.title}`);
-  activeDownloads[song.id] = { progress: 5, song };
+  activeDownloads[song.id] = { progress: 10, song };
   renderDownloadedSongs();
 
   try {
-    // 1. Fetch audio stream URL through streaming endpoint
-    let streamUrl = null;
-    let mimeType = 'audio/mp4';
+    // 1. Fetch real audio via server proxy /api/download-audio
+    let audioBlob = null;
+    let mimeType = 'audio/webm';
 
     try {
-      const res = await fetch(`/api/stream?id=${encodeURIComponent(song.id)}`);
+      const res = await fetch(`/api/download-audio?id=${encodeURIComponent(song.id)}`);
       if (res.ok) {
-        const data = await res.json();
-        if (data && data.url) {
-          streamUrl = data.url;
-          mimeType = data.mimeType || mimeType;
-        }
+        audioBlob = await res.blob();
+        mimeType = res.headers.get('Content-Type') || mimeType;
       }
     } catch (e) {
-      console.warn("Could not query /api/stream:", e);
+      console.warn("Direct /api/download-audio proxy fetch error:", e);
     }
 
-    let audioBlob = null;
-
-    if (streamUrl) {
-      activeDownloads[song.id].progress = 25;
-      renderDownloadedSongs();
-      const audioRes = await fetch(streamUrl);
-      if (audioRes.ok) {
-        audioBlob = await audioRes.blob();
+    // Fallback: If proxy not reached, query /api/stream and fetch directly
+    if (!audioBlob || audioBlob.size < 1000) {
+      try {
+        const streamRes = await fetch(`/api/stream?id=${encodeURIComponent(song.id)}`);
+        if (streamRes.ok) {
+          const streamData = await streamRes.json();
+          if (streamData && streamData.url) {
+            const rawAudioRes = await fetch(streamData.url);
+            if (rawAudioRes.ok) {
+              audioBlob = await rawAudioRes.blob();
+              mimeType = streamData.mimeType || mimeType;
+            }
+          }
+        }
+      } catch (e) {
+        console.warn("Stream fallback error:", e);
       }
     }
 
-    // Fallback: If direct stream not accessible in preview, create offline cached media record
-    if (!audioBlob) {
-      // Create lightweight local media package for offline metadata & playback stub
-      const dummyPayload = JSON.stringify({
-        id: song.id,
-        title: song.title,
-        artist: song.artist,
-        savedOffline: true,
-        timestamp: Date.now()
-      });
-      audioBlob = new Blob([dummyPayload], { type: 'audio/mp4' });
+    if (!audioBlob || audioBlob.size < 1000) {
+      throw new Error("Unable to obtain audio stream for download");
     }
 
     activeDownloads[song.id].progress = 85;
     renderDownloadedSongs();
 
-    // Cache thumbnail as Base64/Blob if possible
+    // Cache thumbnail as Base64/Blob
     let cachedThumb = song.thumbnail;
     try {
       const thumbRes = await fetch(song.thumbnail);
@@ -165,7 +161,7 @@ async function startDownloadSong(song) {
         cachedThumb = await blobToDataURL(thumbBlob);
       }
     } catch (e) {
-      // Keep original url
+      // keep original url
     }
 
     const offlineRecord = {
@@ -315,7 +311,7 @@ function playDownloadedSong(song) {
   if (song.audioBlob && song.audioBlob.size > 200) {
     try {
       if (player && player.pauseVideo) {
-        player.pauseVideo();
+        try { player.pauseVideo(); } catch (e) {}
       }
       if (!offlineAudioPlayer) {
         offlineAudioPlayer = new Audio();
@@ -327,18 +323,54 @@ function playDownloadedSong(song) {
             updateProgressBar(offlineAudioPlayer.currentTime, offlineAudioPlayer.duration);
           }
         });
+        offlineAudioPlayer.addEventListener('play', () => {
+          isPlaying = true;
+          updatePlayIcons();
+          notifyNativePlayback(true);
+        });
+        offlineAudioPlayer.addEventListener('pause', () => {
+          isPlaying = false;
+          updatePlayIcons();
+          notifyNativePlayback(false);
+        });
       }
 
       const audioUrl = URL.createObjectURL(song.audioBlob);
       offlineAudioPlayer.src = audioUrl;
-      offlineAudioPlayer.play().catch(e => console.warn("Audio play error:", e));
+
+      // Update full player and mini player UI
+      document.getElementById('miniThumb').src = song.thumbnail || '';
+      document.getElementById('miniTitle').textContent = song.title || '';
+      document.getElementById('miniArtist').textContent = song.artist || '';
+      document.getElementById('miniPlayer').classList.add('active');
+
+      document.getElementById('fullAlbumImg').src = song.thumbnail || '';
+      document.getElementById('fullTitle').textContent = song.title || '';
+      document.getElementById('fullArtist').textContent = song.artist || '';
+
+      const bgArtwork = document.getElementById('fullPlayerBgArtwork');
+      if (bgArtwork && song.thumbnail) {
+        bgArtwork.style.backgroundImage = `url("${song.thumbnail}")`;
+        bgArtwork.classList.add('loaded');
+      }
 
       currentSong = song;
       isPlaying = true;
       updatePlayIcons();
-      updatePlayerInfo(song);
-      showToast(`Playing offline: ${song.title}`);
       highlightActiveRows();
+      notifyNativePlayback(true);
+
+      const playPromise = offlineAudioPlayer.play();
+      if (playPromise !== undefined) {
+        playPromise
+          .then(() => {
+            showToast(`Playing offline: ${song.title}`);
+          })
+          .catch(e => {
+            console.warn("Audio play error, falling back to YouTube stream:", e);
+            playSong(song, true, { type: 'downloaded', name: 'Downloads' });
+          });
+      }
       return;
     } catch (e) {
       console.warn("Could not start HTML5 Audio for blob, falling back:", e);

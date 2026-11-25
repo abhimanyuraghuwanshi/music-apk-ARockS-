@@ -7,7 +7,12 @@
         const rect = track.getBoundingClientRect();
         const clientX = e.touches ? e.touches[0].clientX : e.clientX;
         const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-        const totalDuration = (player && player.getDuration) ? (player.getDuration() || 0) : 0;
+        let totalDuration = 0;
+        if (offlineAudioPlayer && offlineAudioPlayer.src && offlineAudioPlayer.duration) {
+          totalDuration = offlineAudioPlayer.duration;
+        } else if (player && player.getDuration) {
+          totalDuration = player.getDuration() || 0;
+        }
         return { ratio, seconds: ratio * totalDuration };
       }
 
@@ -54,7 +59,9 @@
         window.removeEventListener('mouseup', onPointerUp);
         window.removeEventListener('touchend', onPointerUp);
 
-        if (player && player.seekTo) {
+        if (offlineAudioPlayer && offlineAudioPlayer.src) {
+          offlineAudioPlayer.currentTime = scrubTargetSec;
+        } else if (player && player.seekTo) {
           player.seekTo(scrubTargetSec, true);
         }
       }
