@@ -114,7 +114,7 @@
         setTimeout(() => {
           splashEl.classList.add('done');
           if (appFrameEl) appFrameEl.classList.remove('app-zooming');
-        }, 3250);
+        }, 2450);
       }
     }
 
