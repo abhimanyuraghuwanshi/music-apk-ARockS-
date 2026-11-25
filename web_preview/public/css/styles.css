@@ -1085,34 +1085,60 @@
       color: #ff5555 !important;
     }
 
-    /* Library Tabs */
+    /* Library Tabs - Static Underline Tabs */
     .library-tabs-bar {
       display: flex;
-      gap: 8px;
-      margin-bottom: 18px;
+      align-items: stretch;
+      width: 100%;
+      margin-bottom: 20px;
+      position: relative;
+      border-bottom: 1.5px solid rgba(255, 255, 255, 0.12);
+      padding: 0;
+      gap: 0;
       overflow-x: auto;
-      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .library-tabs-bar::-webkit-scrollbar {
+      display: none;
     }
     .library-tab-pill {
-      background: #242424;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: var(--radius-full);
-      padding: 7px 16px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--spotify-subtext);
+      flex: 1;
+      text-align: center;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding: 12px 6px 10px 6px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.55);
       cursor: pointer;
       white-space: nowrap;
-      transition: all 0.2s;
+      position: relative;
+      transition: color 0.2s ease, font-weight 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
     .library-tab-pill:hover {
-      color: var(--spotify-text);
-      background: #2d2d2d;
+      color: rgba(255, 255, 255, 0.85);
+      background: transparent;
     }
     .library-tab-pill.active {
+      color: #ffffff;
+      font-weight: 700;
+      background: transparent;
+      border: none;
+    }
+    .library-tab-pill.active::after {
+      content: "";
+      position: absolute;
+      bottom: -1.5px;
+      left: 10%;
+      right: 10%;
+      height: 3px;
       background: var(--spotify-green);
-      color: #000000;
-      border-color: var(--spotify-green);
+      border-radius: 3px 3px 0 0;
+      box-shadow: 0 0 10px rgba(30, 215, 96, 0.45);
     }
 
     /* Search Elements */

@@ -194,16 +194,16 @@
       <!-- 3. Library Panel -->
       <section class="view-panel" id="viewLibrary">
         <div class="library-tabs-bar">
-          <span class="library-tab-pill active" data-sub="subDownloaded" onclick="switchLibrarySubTab('subDownloaded')">Downloaded</span>
+          <span class="library-tab-pill active" data-sub="subDownloaded" onclick="switchLibrarySubTab('subDownloaded')">Downloads</span>
           <span class="library-tab-pill" data-sub="subPlaylists" onclick="switchLibrarySubTab('subPlaylists')">Playlists</span>
           <span class="library-tab-pill" data-sub="subLiked" onclick="switchLibrarySubTab('subLiked')">Liked</span>
-          <span class="library-tab-pill" data-sub="subRecent" onclick="switchLibrarySubTab('subRecent')">Recently Played</span>
+          <span class="library-tab-pill" data-sub="subRecent" onclick="switchLibrarySubTab('subRecent')">Recent</span>
         </div>
 
         <!-- Sub 0: Downloaded Offline Songs -->
         <div id="subDownloaded" class="library-sub-panel active-sub" style="display: block;">
           <div class="section-header">
-            <h2>Downloaded Offline</h2>
+            <h2>Downloads</h2>
             <span id="downloadedCountBadge" style="font-size: 13px; font-weight: 700; color: var(--spotify-green);">0 songs</span>
           </div>
           <div class="vertical-list" id="downloadedSongsList"></div>
