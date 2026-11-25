@@ -8,7 +8,9 @@
         const clientX = e.touches ? e.touches[0].clientX : e.clientX;
         const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
         let totalDuration = 0;
-        if (player && player.getDuration) {
+        if (typeof isUsingAudioOnly !== 'undefined' && isUsingAudioOnly && audioOnlyPlayer && audioOnlyPlayer.duration) {
+          totalDuration = audioOnlyPlayer.duration;
+        } else if (player && player.getDuration) {
           totalDuration = player.getDuration() || 0;
         }
         return { ratio, seconds: ratio * totalDuration };
@@ -24,7 +26,8 @@
       }
 
       function onPointerDown(e) {
-        if (!player || !player.getDuration) return;
+        const hasAudio = typeof isUsingAudioOnly !== 'undefined' && isUsingAudioOnly && audioOnlyPlayer && audioOnlyPlayer.duration;
+        if (!hasAudio && (!player || !player.getDuration)) return;
         isScrubbing = true;
         track.classList.add('scrubbing');
 
@@ -57,7 +60,9 @@
         window.removeEventListener('mouseup', onPointerUp);
         window.removeEventListener('touchend', onPointerUp);
 
-        if (player && player.seekTo) {
+        if (typeof isUsingAudioOnly !== 'undefined' && isUsingAudioOnly && audioOnlyPlayer) {
+          audioOnlyPlayer.currentTime = scrubTargetSec;
+        } else if (player && player.seekTo) {
           player.seekTo(scrubTargetSec, true);
         }
       }
@@ -78,14 +83,30 @@
 
       progressTimer = setInterval(() => {
         if (isScrubbing || document.hidden) return;
-        if (!player || !player.getCurrentTime) return;
-        const cur = player.getCurrentTime() || 0;
-        const total = player.getDuration() || 0;
+        let cur = 0;
+        let total = 0;
+        let loaded = 0;
+
+        if (typeof isUsingAudioOnly !== 'undefined' && isUsingAudioOnly && audioOnlyPlayer) {
+          cur = audioOnlyPlayer.currentTime || 0;
+          total = audioOnlyPlayer.duration || 0;
+          if (total > 0 && audioOnlyPlayer.buffered && audioOnlyPlayer.buffered.length > 0) {
+            loaded = audioOnlyPlayer.buffered.end(audioOnlyPlayer.buffered.length - 1) / total;
+          }
+        } else if (player && player.getCurrentTime) {
+          cur = player.getCurrentTime() || 0;
+          total = player.getDuration() || 0;
+          if (player.getVideoLoadedFraction) {
+            loaded = player.getVideoLoadedFraction() || 0;
+          }
+        } else {
+          return;
+        }
+
         if (total > 0) {
           const pct = (cur / total) * 100;
           if (fillEl) fillEl.style.width = `${pct}%`;
-          if (bufferEl && player.getVideoLoadedFraction) {
-            const loaded = player.getVideoLoadedFraction() || 0;
+          if (bufferEl) {
             bufferEl.style.width = `${Math.min(100, Math.max(0, loaded * 100))}%`;
           }
           if (curTimeEl) curTimeEl.textContent = formatTime(cur);

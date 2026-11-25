@@ -150,20 +150,12 @@
       grid.innerHTML = playlists.map(pl => {
         const cover = pl.songs.length > 0 ? pl.songs[0].thumbnail : '';
         return `
-          <div class="playlist-tab-row" onclick="openPlaylistDetail('${pl.id}')">
-            <div class="playlist-tab-thumb">
-              ${cover ? `<img src="${cover}" alt="${pl.name}" loading="lazy">` : `<i class="fa-solid fa-music"></i>`}
+          <div class="playlist-card" onclick="openPlaylistDetail('${pl.id}')">
+            <div class="playlist-card-icon">
+              ${cover ? `<img src="${cover}" class="playlist-card-img" alt="${pl.name}" loading="lazy">` : `<i class="fa-solid fa-music"></i>`}
             </div>
-            <div class="playlist-tab-info">
-              <div class="playlist-tab-name">${pl.name}</div>
-              <div class="playlist-tab-sub">
-                <span class="playlist-tab-badge">${pl.songs.length} ${pl.songs.length === 1 ? 'track' : 'tracks'}</span>
-                <span>• Playlist</span>
-              </div>
-            </div>
-            <div class="playlist-tab-action">
-              <i class="fa-solid fa-chevron-right"></i>
-            </div>
+            <div class="playlist-card-title">${pl.name}</div>
+            <div class="playlist-card-count">${pl.songs.length} ${pl.songs.length === 1 ? 'track' : 'tracks'}</div>
           </div>
         `;
       }).join('');

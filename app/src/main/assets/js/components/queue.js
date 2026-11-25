@@ -7,7 +7,10 @@
       const verifiedPastSongs = playedQueueHistory.filter(s => !currentTrack || s.id !== currentTrack.id).slice(-15);
       const upcomingSongs = queue.slice(queueIndex + 1);
 
-      document.getElementById('queueBadgeText').textContent = `Queue (${upcomingSongs.length})`;
+      const badgeEl = document.getElementById('queueBadgeText');
+      if (badgeEl) {
+        badgeEl.textContent = 'Queue';
+      }
 
       let html = '';
 

@@ -268,9 +268,6 @@
         <div class="eq-bar"></div>
         <div class="eq-bar"></div>
       </div>
-      <button class="row-action-btn" id="miniHeartBtn" onclick="event.stopPropagation(); toggleHeartForCurrent();">
-        <i class="fa-regular fa-heart"></i>
-      </button>
       <button class="mini-play-btn" id="miniPlayBtn" onclick="event.stopPropagation(); togglePlayPause();">
         <i class="fa-solid fa-play"></i>
       </button>
@@ -307,11 +304,11 @@
       <div class="aurora-glow-blob"></div>
 
       <div class="full-top">
-        <button class="icon-btn" id="closeFullPlayerBtn" style="font-size: 22px;">
+        <button class="icon-btn" id="closeFullPlayerBtn" style="font-size: 20px; width: 34px; height: 34px; flex-shrink: 0;">
           <i class="fa-solid fa-chevron-down"></i>
         </button>
 
-        <!-- Segmented Tab Switcher: [ Cover View ] [ Up Next Queue ] -->
+        <!-- Segmented Tab Switcher: [ Cover ] [ Queue ] -->
         <div class="view-mode-switcher">
           <div class="mode-tab-slider" id="modeTabSlider"></div>
           <button class="mode-tab-btn active" id="tabCoverBtn" onclick="switchPlayerView('cover')">
@@ -320,18 +317,18 @@
           </button>
           <button class="mode-tab-btn" id="tabQueueBtn" onclick="switchPlayerView('queue')">
             <i class="fa-solid fa-list-ul"></i>
-            <span id="queueBadgeText">Queue (0)</span>
+            <span id="queueBadgeText">Queue</span>
           </button>
         </div>
 
-        <div style="display:flex; align-items:center; gap:6px;">
-          <button class="row-action-btn" id="fullSleepTimerBtn" onclick="openSleepTimerModal()" title="Sleep Timer" style="font-size: 18px;">
+        <div class="full-header-actions">
+          <button class="row-action-btn" id="fullSleepTimerBtn" onclick="openSleepTimerModal()" title="Sleep Timer">
             <i class="fa-solid fa-moon"></i>
           </button>
-          <button class="row-action-btn" id="fullAddPlaylistBtn" onclick="openAddToPlaylistForCurrent()" title="Add to Playlist" style="font-size: 20px;">
+          <button class="row-action-btn" id="fullAddPlaylistBtn" onclick="openAddToPlaylistForCurrent()" title="Add to Playlist">
             <i class="fa-solid fa-plus"></i>
           </button>
-          <button class="row-action-btn" id="fullFavBtn" style="font-size: 22px;">
+          <button class="row-action-btn" id="fullFavBtn" title="Like Song">
             <i class="fa-regular fa-heart"></i>
           </button>
         </div>

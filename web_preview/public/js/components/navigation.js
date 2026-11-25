@@ -130,17 +130,18 @@
       const miniPlayer = document.getElementById('miniPlayer');
       if (!fullPlayer) return;
 
-      // 1. DRAG DOWN ON FULL PLAYER TO MINIMIZE
+      // 1. DRAG DOWN ON FULL PLAYER TO MINIMIZE & HORIZONTAL SWIPE BETWEEN COVER AND QUEUE
       let downStartY = 0;
       let downStartX = 0;
       let downCurrentY = 0;
+      let downCurrentX = 0;
       let isDraggingDown = false;
       let downStartTime = 0;
 
       function isInteractiveTarget(target) {
         if (!target) return false;
         return !!target.closest(
-          'button, .icon-btn, .row-action-btn, .song-info-btn, .scrubber-track, .scrubber-container, .mode-tab-btn, input, .queue-action-link'
+          'button, .icon-btn, .row-action-btn, .song-info-btn, .scrubber-track, .scrubber-container, .mode-tab-btn, input, .queue-action-link, .queue-remove-btn, .drag-handle'
         );
       }
 
@@ -148,17 +149,11 @@
         if (!fullPlayer.classList.contains('open')) return;
         if (isInteractiveTarget(e.target)) return;
 
-        // In Queue view, only allow drag down when queue list is scrolled to top
-        const queueScroll = document.getElementById('queueListScroll');
-        const queueTabActive = document.getElementById('tabQueueBtn')?.classList.contains('active');
-        if (queueTabActive && queueScroll && queueScroll.scrollTop > 5) {
-          return;
-        }
-
         const point = e.touches ? e.touches[0] : e;
         downStartY = point.clientY;
         downStartX = point.clientX;
         downCurrentY = downStartY;
+        downCurrentX = downStartX;
         isDraggingDown = false;
         downStartTime = Date.now();
       }
@@ -166,10 +161,12 @@
       function onDownMove(e) {
         if (downStartY === 0) return;
         const point = e.touches ? e.touches[0] : e;
-        const deltaY = point.clientY - downStartY;
-        const deltaX = point.clientX - downStartX;
+        downCurrentY = point.clientY;
+        downCurrentX = point.clientX;
+        const deltaY = downCurrentY - downStartY;
+        const deltaX = downCurrentX - downStartX;
 
-        // If moving more horizontally than vertically, avoid vertical drag
+        // If moving more horizontally than vertically, do not drag down full player
         if (!isDraggingDown && Math.abs(deltaX) > Math.abs(deltaY)) {
           return;
         }
@@ -182,7 +179,6 @@
           }
 
           isDraggingDown = true;
-          downCurrentY = point.clientY;
           fullPlayer.style.transition = 'none';
 
           const translateY = Math.max(0, deltaY);
@@ -200,30 +196,57 @@
       function onDownEnd() {
         if (downStartY === 0) return;
         const deltaY = downCurrentY - downStartY;
+        const deltaX = downCurrentX - downStartX;
         const duration = Math.max(Date.now() - downStartTime, 1);
-        const velocity = deltaY / duration;
+        const velocityY = deltaY / duration;
+        const velocityX = Math.abs(deltaX) / duration;
+
+        const startX = downStartX;
+        const startY = downStartY;
 
         downStartY = 0;
         downStartX = 0;
 
-        if (!isDraggingDown) return;
-        isDraggingDown = false;
+        if (isDraggingDown) {
+          isDraggingDown = false;
+          fullPlayer.style.transition = 'transform 0.38s cubic-bezier(0.2, 0.9, 0.25, 1), opacity 0.3s ease, border-radius 0.38s ease';
 
-        fullPlayer.style.transition = 'transform 0.38s cubic-bezier(0.2, 0.9, 0.25, 1), opacity 0.3s ease, border-radius 0.38s ease';
+          // Minimize if dragged down more than 90px or with flick velocity > 0.35
+          if (deltaY > 90 || (deltaY > 35 && velocityY > 0.35)) {
+            closeFullscreenPlayer();
+          } else {
+            // Snap back smoothly
+            fullPlayer.style.transform = 'translateY(0) scale(1)';
+            fullPlayer.style.borderRadius = '0px';
+            setTimeout(() => {
+              if (fullPlayer.classList.contains('open')) {
+                fullPlayer.style.transform = '';
+                fullPlayer.style.borderRadius = '';
+              }
+            }, 380);
+          }
+          return;
+        }
 
-        // Minimize if dragged down more than 90px or with flick velocity > 0.35
-        if (deltaY > 90 || (deltaY > 35 && velocity > 0.35)) {
-          closeFullscreenPlayer();
-        } else {
-          // Snap back smoothly
-          fullPlayer.style.transform = 'translateY(0) scale(1)';
-          fullPlayer.style.borderRadius = '0px';
-          setTimeout(() => {
-            if (fullPlayer.classList.contains('open')) {
-              fullPlayer.style.transform = '';
-              fullPlayer.style.borderRadius = '';
+        // Horizontal Swipe Transition between Cover and Queue views
+        const isCoverActive = document.getElementById('tabCoverBtn')?.classList.contains('active');
+        const isQueueActive = document.getElementById('tabQueueBtn')?.classList.contains('active');
+        const isHorizontal = Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 40;
+
+        if (isHorizontal) {
+          // Swipe to switch views:
+          // From Cover: swiping horizontally transitions to Queue
+          // (deltaX < -40 drag left, or deltaX > 40 swipe right)
+          if (isCoverActive && (deltaX < -40 || deltaX > 40)) {
+            if (typeof switchPlayerView === 'function') {
+              switchPlayerView('queue');
             }
-          }, 380);
+          } else if (isQueueActive && (deltaX > 40 || deltaX < -40)) {
+            // From Queue: swiping back transitions to Cover
+            if (typeof switchPlayerView === 'function') {
+              switchPlayerView('cover');
+            }
+          }
         }
       }
 

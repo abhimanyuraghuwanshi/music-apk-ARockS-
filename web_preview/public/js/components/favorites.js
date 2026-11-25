@@ -34,8 +34,10 @@
       fullBtn.innerHTML = icon;
 
       const miniBtn = document.getElementById('miniHeartBtn');
-      miniBtn.classList.toggle('active', isFav);
-      miniBtn.innerHTML = icon;
+      if (miniBtn) {
+        miniBtn.classList.toggle('active', isFav);
+        miniBtn.innerHTML = icon;
+      }
     }
 
     document.getElementById('fullFavBtn').addEventListener('click', toggleHeartForCurrent);

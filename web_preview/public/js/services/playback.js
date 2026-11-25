@@ -1,5 +1,50 @@
-    // --- Playback Management ---
+    // --- Playback Management (Audio-Only First, YT Fallback) ---
+    let audioOnlyPlayer = new Audio();
+    audioOnlyPlayer.preload = 'auto';
+    let isUsingAudioOnly = false;
+
+    audioOnlyPlayer.addEventListener('play', () => {
+      if (!isUsingAudioOnly) return;
+      isPlaying = true;
+      updatePlayIcons();
+      startProgressTracking();
+      notifyNativePlayback(true);
+    });
+    audioOnlyPlayer.addEventListener('pause', () => {
+      if (!isUsingAudioOnly) return;
+      isPlaying = false;
+      updatePlayIcons();
+      stopProgressTracking();
+      notifyNativePlayback(false);
+    });
+    audioOnlyPlayer.addEventListener('ended', () => {
+      if (!isUsingAudioOnly) return;
+      notifyNativePlayback(false);
+      handleTrackFinished();
+    });
+    audioOnlyPlayer.addEventListener('error', () => {
+      if (!isUsingAudioOnly || !currentSong) return;
+      console.warn('Audio-only stream error, falling back to YT player');
+      isUsingAudioOnly = false;
+      audioOnlyPlayer.src = '';
+      if (player && isPlayerReady) {
+        player.loadVideoById({
+          videoId: currentSong.id,
+          suggestedQuality: isHDQuality ? 'hd720' : 'default'
+        });
+      }
+    });
+
     function playSong(song, addToQueue = true, context = null) {
+      isUsingAudioOnly = false;
+      try {
+        audioOnlyPlayer.pause();
+        audioOnlyPlayer.src = '';
+      } catch (e) {}
+      if (player && isPlayerReady && player.pauseVideo) {
+        try { player.pauseVideo(); } catch (e) {}
+      }
+
       currentSong = song;
 
       hasPlayedMusicThisSession = true;
@@ -57,12 +102,32 @@
       const fillEl = document.getElementById('scrubberFill');
       if (fillEl) fillEl.style.width = '0%';
 
-      if (player && isPlayerReady) {
-        player.loadVideoById({
-          videoId: song.id,
-          suggestedQuality: isHDQuality ? 'hd720' : 'default'
+      // Try audio-only stream first to eliminate video data consumption
+      const targetId = song.id;
+      fetch('/api/stream?id=' + encodeURIComponent(targetId))
+        .then(r => r.json())
+        .then(data => {
+          if (!currentSong || currentSong.id !== targetId) return;
+          if (data && data.url) {
+            isUsingAudioOnly = true;
+            audioOnlyPlayer.src = data.url;
+            audioOnlyPlayer.play().catch(() => {
+              isUsingAudioOnly = false;
+              audioOnlyPlayer.src = '';
+              if (player && isPlayerReady) {
+                player.loadVideoById({ videoId: targetId, suggestedQuality: isHDQuality ? 'hd720' : 'default' });
+              }
+            });
+          } else if (player && isPlayerReady) {
+            player.loadVideoById({ videoId: targetId, suggestedQuality: isHDQuality ? 'hd720' : 'default' });
+          }
+        })
+        .catch(() => {
+          if (!currentSong || currentSong.id !== targetId) return;
+          if (player && isPlayerReady) {
+            player.loadVideoById({ videoId: targetId, suggestedQuality: isHDQuality ? 'hd720' : 'default' });
+          }
         });
-      }
 
       notifyNativePlayback(true);
       highlightActiveRows();
@@ -83,6 +148,14 @@
     }
 
     function togglePlayPause() {
+      if (isUsingAudioOnly && audioOnlyPlayer.src) {
+        if (isPlaying) {
+          audioOnlyPlayer.pause();
+        } else {
+          audioOnlyPlayer.play().catch(e => console.warn(e));
+        }
+        return;
+      }
       if (!player) return;
       if (isPlaying) {
         player.pauseVideo();
