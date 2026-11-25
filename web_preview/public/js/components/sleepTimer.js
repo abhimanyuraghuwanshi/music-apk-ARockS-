@@ -1,0 +1,178 @@
+    // --- SLEEP TIMER STATE & CONTROLS ---
+    let sleepTimerId = null;
+    let sleepTimerSecondsRemaining = 0;
+    let sleepTimerTargetTime = 0;
+    let sleepTimerInterval = null;
+    let activeSleepTimerMinutes = 0;
+
+    function openSleepTimerModal() {
+      updateSleepTimerModalState();
+      document.getElementById('sleepTimerModal').classList.add('active');
+    }
+
+    function updateSleepTimerModalState() {
+      const cancelBtn = document.getElementById('cancelSleepTimerBtn');
+      const banner = document.getElementById('sleepActiveBanner');
+      const countdownText = document.getElementById('sleepActiveCountdownText');
+
+      if (sleepTimerSecondsRemaining > 0) {
+        if (cancelBtn) cancelBtn.style.display = 'flex';
+        if (banner) banner.style.display = 'flex';
+        const mins = Math.floor(sleepTimerSecondsRemaining / 60);
+        const secs = sleepTimerSecondsRemaining % 60;
+        const formatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        if (countdownText) countdownText.textContent = `Timer active: ${formatted} remaining`;
+      } else {
+        if (cancelBtn) cancelBtn.style.display = 'none';
+        if (banner) banner.style.display = 'none';
+      }
+
+      document.querySelectorAll('.sleep-pill-btn').forEach(btn => {
+        const m = parseInt(btn.dataset.mins, 10);
+        if (sleepTimerSecondsRemaining > 0 && activeSleepTimerMinutes === m) {
+          btn.classList.add('active-timer');
+        } else {
+          btn.classList.remove('active-timer');
+        }
+      });
+    }
+
+    function setSleepTimer(minutes) {
+      cancelSleepTimer(false);
+
+      activeSleepTimerMinutes = minutes;
+      sleepTimerSecondsRemaining = minutes * 60;
+      sleepTimerTargetTime = Date.now() + (sleepTimerSecondsRemaining * 1000);
+
+      updateSleepTimerUI();
+
+      sleepTimerInterval = setInterval(() => {
+        const remaining = Math.max(0, Math.round((sleepTimerTargetTime - Date.now()) / 1000));
+        sleepTimerSecondsRemaining = remaining;
+        updateSleepTimerUI();
+        if (document.getElementById('sleepTimerModal').classList.contains('active')) {
+          updateSleepTimerModalState();
+        }
+
+        if (remaining <= 0) {
+          clearInterval(sleepTimerInterval);
+          sleepTimerInterval = null;
+          sleepTimerId = null;
+          activeSleepTimerMinutes = 0;
+          autoTerminateApp();
+        }
+      }, 1000);
+
+      sleepTimerId = sleepTimerInterval;
+      closeModal('sleepTimerModal');
+      showToast(`Sleep timer set: app turns off in ${minutes} minutes`);
+    }
+
+    function cancelSleepTimer(notify = true) {
+      if (sleepTimerInterval) {
+        clearInterval(sleepTimerInterval);
+        sleepTimerInterval = null;
+      }
+      sleepTimerId = null;
+      activeSleepTimerMinutes = 0;
+      sleepTimerSecondsRemaining = 0;
+      sleepTimerTargetTime = 0;
+
+      updateSleepTimerUI();
+      closeModal('sleepTimerModal');
+      if (notify) {
+        showToast('Sleep timer turned off');
+      }
+    }
+
+    function updateSleepTimerUI() {
+      const chipBtn = document.getElementById('sleepTimerChipBtn');
+      const textEl = document.getElementById('sleepTimerStatusText');
+      const headerBtn = document.getElementById('fullSleepTimerBtn');
+
+      if (sleepTimerSecondsRemaining > 0) {
+        const mins = Math.floor(sleepTimerSecondsRemaining / 60);
+        const secs = sleepTimerSecondsRemaining % 60;
+        const formatted = mins > 0 ? `${mins}m` : `${secs}s`;
+
+        if (chipBtn) chipBtn.classList.add('active');
+        if (headerBtn) headerBtn.classList.add('active');
+        if (textEl) textEl.textContent = `Sleep: ${formatted}`;
+      } else {
+        if (chipBtn) chipBtn.classList.remove('active');
+        if (headerBtn) headerBtn.classList.remove('active');
+        if (textEl) textEl.textContent = 'Sleep Timer';
+      }
+    }
+
+    function autoTerminateApp() {
+      showToast('Sleep timer expired. Closing app...');
+      if (player && player.stopVideo) {
+        try { player.stopVideo(); } catch (e) {}
+      }
+      isPlaying = false;
+      stopProgressTracking();
+
+      setTimeout(() => {
+        if (window.AndroidBridge && window.AndroidBridge.quitApp) {
+          window.AndroidBridge.quitApp();
+          return;
+        }
+        quitApplication();
+      }, 600);
+    }
+
+    function renderPlaylists() {
+      const grid = document.getElementById('playlistGrid');
+      grid.innerHTML = `
+        <div class="playlist-card create-playlist-card" onclick="openCreatePlaylistModal()">
+          <i class="fa-solid fa-plus"></i>
+          <span style="font-size:12px; font-weight:700;">New Playlist</span>
+        </div>
+      ` + playlists.map(pl => {
+        const cover = pl.songs.length > 0 ? pl.songs[0].thumbnail : '';
+        return `
+          <div class="playlist-card" onclick="openPlaylistDetail('${pl.id}')">
+            <div class="playlist-card-icon">
+              ${cover ? `<img src="${cover}" class="playlist-card-img" alt="${pl.name}">` : `<i class="fa-solid fa-music"></i>`}
+            </div>
+            <div class="playlist-card-title">${pl.name}</div>
+            <div class="playlist-card-count">${pl.songs.length} tracks</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    const librarySubTabsOrder = ['subPlaylists', 'subLiked', 'subRecent'];
+    let currentLibrarySubTab = 'subPlaylists';
+
+    function switchLibrarySubTab(subId) {
+      if (subId === currentLibrarySubTab && document.getElementById(subId).classList.contains('active-sub')) {
+        return;
+      }
+      const prevIndex = librarySubTabsOrder.indexOf(currentLibrarySubTab);
+      const nextIndex = librarySubTabsOrder.indexOf(subId);
+      const isForward = nextIndex >= prevIndex;
+      currentLibrarySubTab = subId;
+
+      document.querySelectorAll('.library-tab-pill').forEach(p => p.classList.remove('active'));
+      const activePill = document.querySelector(`[data-sub="${subId}"]`);
+      if (activePill) activePill.classList.add('active');
+
+      document.querySelectorAll('.library-sub-panel').forEach(p => {
+        p.style.display = 'none';
+        p.classList.remove('active-sub', 'slide-in-right', 'slide-in-left');
+      });
+
+      const targetSub = document.getElementById(subId);
+      if (targetSub) {
+        targetSub.style.display = 'block';
+        void targetSub.offsetWidth; // Force reflow to replay clean animation
+        targetSub.classList.add('active-sub', isForward ? 'slide-in-right' : 'slide-in-left');
+      }
+
+      if (subId === 'subPlaylists') renderPlaylists();
+      else if (subId === 'subLiked') renderFavorites();
+      else if (subId === 'subRecent') renderHistory();
+    }
+
