@@ -73,7 +73,9 @@
           <div class="recent-square-card" data-song-id="${song.id}" onclick="playPreviouslyPlayedSong(JSON.parse(decodeURIComponent('${safe}')))">
             <div class="recent-square-thumb-wrap">
               <img src="${song.thumbnail}" class="recent-square-thumb" alt="${song.title}" loading="lazy">
-              <div class="recent-square-play-badge"><i class="fa-solid fa-play"></i></div>
+              <button class="recent-square-playnext-btn" onclick="event.stopPropagation(); setAsPlayNext(JSON.parse(decodeURIComponent('${safe}')));" title="Play Next">
+                <i class="fa-solid fa-forward"></i>
+              </button>
             </div>
             <div class="recent-square-meta">
               <div class="recent-square-title" title="${song.title}">${song.title}</div>
