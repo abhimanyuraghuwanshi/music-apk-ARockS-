@@ -196,7 +196,7 @@
         <div class="library-tabs-bar">
           <span class="library-tab-pill active" data-sub="subDownloaded" onclick="switchLibrarySubTab('subDownloaded')">Downloaded</span>
           <span class="library-tab-pill" data-sub="subPlaylists" onclick="switchLibrarySubTab('subPlaylists')">Playlists</span>
-          <span class="library-tab-pill" data-sub="subLiked" onclick="switchLibrarySubTab('subLiked')">Liked Songs</span>
+          <span class="library-tab-pill" data-sub="subLiked" onclick="switchLibrarySubTab('subLiked')">Liked</span>
           <span class="library-tab-pill" data-sub="subRecent" onclick="switchLibrarySubTab('subRecent')">Recently Played</span>
         </div>
 
@@ -211,16 +211,19 @@
 
         <!-- Sub 1: Playlists -->
         <div id="subPlaylists" class="library-sub-panel" style="display: none;">
-          <div class="section-header">
+          <div class="section-header" style="display: flex; justify-content: space-between; align-items: center;">
             <h2>Your Playlists</h2>
+            <button class="playlist-create-btn-tab" onclick="openCreatePlaylistModal()">
+              <i class="fa-solid fa-plus"></i> New Playlist
+            </button>
           </div>
-          <div class="playlist-grid" id="playlistGrid"></div>
+          <div class="playlist-tabs-list" id="playlistGrid"></div>
         </div>
 
         <!-- Sub 2: Liked Songs -->
         <div id="subLiked" class="library-sub-panel" style="display: none;">
           <div class="section-header">
-            <h2>Liked Songs</h2>
+            <h2>Liked</h2>
             <span id="favCountBadge" style="font-size: 13px; font-weight: 700; color: var(--spotify-green);">0 songs</span>
           </div>
           <div class="vertical-list" id="favoritesList"></div>

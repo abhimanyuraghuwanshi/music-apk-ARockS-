@@ -133,20 +133,37 @@
 
     function renderPlaylists() {
       const grid = document.getElementById('playlistGrid');
-      grid.innerHTML = `
-        <div class="playlist-card create-playlist-card" onclick="openCreatePlaylistModal()">
-          <i class="fa-solid fa-plus"></i>
-          <span style="font-size:12px; font-weight:700;">New Playlist</span>
-        </div>
-      ` + playlists.map(pl => {
+      if (!grid) return;
+      if (playlists.length === 0) {
+        grid.innerHTML = `
+          <div class="playlist-empty-state">
+            <i class="fa-solid fa-list-ul"></i>
+            <p>No playlists created yet</p>
+            <button class="playlist-create-btn-tab" onclick="openCreatePlaylistModal()">
+              <i class="fa-solid fa-plus"></i> Create your first playlist
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = playlists.map(pl => {
         const cover = pl.songs.length > 0 ? pl.songs[0].thumbnail : '';
         return `
-          <div class="playlist-card" onclick="openPlaylistDetail('${pl.id}')">
-            <div class="playlist-card-icon">
-              ${cover ? `<img src="${cover}" class="playlist-card-img" alt="${pl.name}">` : `<i class="fa-solid fa-music"></i>`}
+          <div class="playlist-tab-row" onclick="openPlaylistDetail('${pl.id}')">
+            <div class="playlist-tab-thumb">
+              ${cover ? `<img src="${cover}" alt="${pl.name}" loading="lazy">` : `<i class="fa-solid fa-music"></i>`}
             </div>
-            <div class="playlist-card-title">${pl.name}</div>
-            <div class="playlist-card-count">${pl.songs.length} tracks</div>
+            <div class="playlist-tab-info">
+              <div class="playlist-tab-name">${pl.name}</div>
+              <div class="playlist-tab-sub">
+                <span class="playlist-tab-badge">${pl.songs.length} ${pl.songs.length === 1 ? 'track' : 'tracks'}</span>
+                <span>• Playlist</span>
+              </div>
+            </div>
+            <div class="playlist-tab-action">
+              <i class="fa-solid fa-chevron-right"></i>
+            </div>
           </div>
         `;
       }).join('');
