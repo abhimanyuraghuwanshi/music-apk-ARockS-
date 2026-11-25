@@ -89,19 +89,28 @@
       const chipBtn = document.getElementById('sleepTimerChipBtn');
       const textEl = document.getElementById('sleepTimerStatusText');
       const headerBtn = document.getElementById('fullSleepTimerBtn');
+      const topBadge = document.getElementById('headerSleepBadge');
+      const topCountdown = document.getElementById('headerSleepCountdown');
 
       if (sleepTimerSecondsRemaining > 0) {
         const mins = Math.floor(sleepTimerSecondsRemaining / 60);
         const secs = sleepTimerSecondsRemaining % 60;
         const formatted = mins > 0 ? `${mins}m` : `${secs}s`;
+        const digitalFormatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 
         if (chipBtn) chipBtn.classList.add('active');
         if (headerBtn) headerBtn.classList.add('active');
         if (textEl) textEl.textContent = `Sleep: ${formatted}`;
+
+        if (topBadge) topBadge.style.display = 'inline-flex';
+        if (topCountdown) topCountdown.textContent = digitalFormatted;
       } else {
         if (chipBtn) chipBtn.classList.remove('active');
         if (headerBtn) headerBtn.classList.remove('active');
         if (textEl) textEl.textContent = 'Sleep Timer';
+
+        if (topBadge) topBadge.style.display = 'none';
+        if (topCountdown) topCountdown.textContent = '--:--';
       }
     }
 

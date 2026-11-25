@@ -189,6 +189,47 @@
       letter-spacing: -0.2px;
     }
 
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Header Sleep Timer Countdown Badge */
+    .header-sleep-badge {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 20px;
+      background: rgba(30, 215, 96, 0.15);
+      border: 1px solid rgba(30, 215, 96, 0.35);
+      color: var(--spotify-green);
+      font-size: 11.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.2, 0.9, 0.3, 1);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      animation: headerSleepPulse 2s infinite ease-in-out;
+    }
+    .header-sleep-badge:hover, .header-sleep-badge:active {
+      background: rgba(30, 215, 96, 0.25);
+      border-color: rgba(30, 215, 96, 0.6);
+      transform: scale(1.04);
+    }
+    .header-sleep-badge i {
+      font-size: 11px;
+    }
+    @keyframes headerSleepPulse {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(30, 215, 96, 0.4);
+      }
+      50% {
+        box-shadow: 0 0 0 5px rgba(30, 215, 96, 0);
+      }
+    }
+
     .icon-btn {
       background: transparent;
       border: none;
@@ -884,7 +925,7 @@
     .row-actions {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 1px;
       margin-left: auto;
       flex-shrink: 0;
     }
@@ -2284,20 +2325,47 @@
       align-items: flex-end;
       padding: 0;
       background: rgba(0, 0, 0, 0.75);
+      transition: background 0.3s ease;
     }
     .song-action-sheet {
       width: 100%;
       background: #181818;
-      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 24px 24px 0 0;
       padding: 12px 18px 28px 18px;
-      box-shadow: 0 -15px 40px rgba(0, 0, 0, 0.8);
+      box-shadow: 0 -15px 40px rgba(0, 0, 0, 0.85);
       transform: translateY(100%);
-      transition: transform 0.3s cubic-bezier(0.2, 0.95, 0.3, 1);
+      transition: transform 0.34s cubic-bezier(0.16, 1, 0.3, 1);
       box-sizing: border-box;
     }
     .modal-overlay.active .song-action-sheet {
       transform: translateY(0);
+    }
+    .modal-overlay.active .song-action-sheet .sheet-action-item {
+      animation: sheetItemSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .modal-overlay.active .song-action-sheet .sheet-action-item:nth-child(1) {
+      animation-delay: 0.04s;
+    }
+    .modal-overlay.active .song-action-sheet .sheet-action-item:nth-child(2) {
+      animation-delay: 0.08s;
+    }
+    .modal-overlay.active .song-action-sheet .sheet-action-item:nth-child(3) {
+      animation-delay: 0.12s;
+    }
+    .modal-overlay.active .song-action-sheet .sheet-action-item:nth-child(4) {
+      animation-delay: 0.16s;
+    }
+
+    @keyframes sheetItemSlideUp {
+      0% {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
     .sheet-drag-handle {
       width: 38px;

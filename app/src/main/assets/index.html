@@ -27,7 +27,11 @@
         <div class="app-name"><span class="brand-lead">A</span><span class="brand-tail">Rocks</span></div>
       </div>
       <div class="top-actions">
-        <button class="icon-btn quit-app-btn" id="quitAppBtn" onclick="quitApplication()">
+        <button class="header-sleep-badge" id="headerSleepBadge" onclick="openSleepTimerModal()" title="Sleep Timer">
+          <i class="fa-solid fa-moon"></i>
+          <span id="headerSleepCountdown">--:--</span>
+        </button>
+        <button class="icon-btn quit-app-btn" id="quitAppBtn" onclick="quitApplication()" title="Quit App">
           <i class="fa-solid fa-power-off"></i>
         </button>
       </div>
