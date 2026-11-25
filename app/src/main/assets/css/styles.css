@@ -145,13 +145,13 @@
       to { opacity: 0; transform: translateY(400px); }
     }
 
-    /* Middle bar: solid mint fill during intro; becomes transparent cut-through window on zoom */
+    /* Middle bar: empty interior with mint stroke like other bars; becomes transparent window on zoom */
     .app-splash-overlay.go .bar-center {
-      animation: splashIn 0.6s ease-out 0.35s both, centerBarFadeToTransparent 0.4s ease 1.65s forwards;
+      animation: splashIn 0.6s ease-out 0.35s both, centerBarFadeToTransparent 0.35s ease 1.65s forwards;
     }
     @keyframes centerBarFadeToTransparent {
       0% {
-        fill: #a7f3d0;
+        fill: #0a0f0c;
         fill-opacity: 1;
       }
       100% {
