@@ -113,14 +113,3 @@
       openAddToPlaylist(s);
     }
 
-    function onSheetDownload() {
-      if (!actionSheetCurrentSong) return;
-      const s = actionSheetCurrentSong;
-      closeSongActionMenu();
-      if (window.startDownloadSong) {
-        window.startDownloadSong(s);
-      } else {
-        showToast('Download started for: ' + (s.title.length > 20 ? s.title.slice(0, 20) + '...' : s.title));
-      }
-    }
-

@@ -78,7 +78,6 @@
     window.onSheetPlayNext = onSheetPlayNext;
     window.onSheetToggleFav = onSheetToggleFav;
     window.onSheetAddToPlaylist = onSheetAddToPlaylist;
-    window.onSheetDownload = onSheetDownload;
     window.seekToMs = function(ms) {
       if (player && player.seekTo) {
         player.seekTo(ms / 1000, true);
@@ -114,7 +113,7 @@
         setTimeout(() => {
           splashEl.classList.add('done');
           if (appFrameEl) appFrameEl.classList.remove('app-zooming');
-        }, 2450);
+        }, 1750);
       }
     }
 

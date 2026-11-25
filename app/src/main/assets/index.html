@@ -194,23 +194,13 @@
       <!-- 3. Library Panel -->
       <section class="view-panel" id="viewLibrary">
         <div class="library-tabs-bar">
-          <span class="library-tab-pill active" data-sub="subDownloaded" onclick="switchLibrarySubTab('subDownloaded')">Downloads</span>
-          <span class="library-tab-pill" data-sub="subPlaylists" onclick="switchLibrarySubTab('subPlaylists')">Playlists</span>
+          <span class="library-tab-pill active" data-sub="subPlaylists" onclick="switchLibrarySubTab('subPlaylists')">Playlists</span>
           <span class="library-tab-pill" data-sub="subLiked" onclick="switchLibrarySubTab('subLiked')">Liked</span>
           <span class="library-tab-pill" data-sub="subRecent" onclick="switchLibrarySubTab('subRecent')">Recent</span>
         </div>
 
-        <!-- Sub 0: Downloaded Offline Songs -->
-        <div id="subDownloaded" class="library-sub-panel active-sub" style="display: block;">
-          <div class="section-header">
-            <h2>Downloads</h2>
-            <span id="downloadedCountBadge" style="font-size: 13px; font-weight: 700; color: var(--spotify-green);">0 songs</span>
-          </div>
-          <div class="vertical-list" id="downloadedSongsList"></div>
-        </div>
-
         <!-- Sub 1: Playlists -->
-        <div id="subPlaylists" class="library-sub-panel" style="display: none;">
+        <div id="subPlaylists" class="library-sub-panel active-sub" style="display: block;">
           <div class="section-header" style="display: flex; justify-content: space-between; align-items: center;">
             <h2>Your Playlists</h2>
             <button class="playlist-create-btn-tab" onclick="openCreatePlaylistModal()">
@@ -386,6 +376,7 @@
       <!-- ULTRA-RESPONSIVE DRAG & LEAVE SCRUBBER BAR -->
       <div class="scrubber-container">
         <div class="scrubber-track" id="scrubberTrack">
+          <div class="scrubber-buffer" id="scrubberBuffer"></div>
           <div class="scrubber-fill" id="scrubberFill">
             <div class="scrubber-thumb"></div>
           </div>
@@ -490,10 +481,6 @@
             <div class="sheet-action-icon"><i class="fa-solid fa-plus"></i></div>
             <div class="sheet-action-label">Add to Playlist</div>
           </button>
-          <button class="sheet-action-item" id="sheetDownloadBtn" onclick="onSheetDownload()">
-            <div class="sheet-action-icon"><i class="fa-solid fa-arrow-down-to-bracket"></i></div>
-            <div class="sheet-action-label">Download Offline</div>
-          </button>
         </div>
       </div>
     </div>
@@ -597,7 +584,6 @@
   <script src="js/components/queue.js"></script>
   <script src="js/components/scrubber.js"></script>
   <script src="js/components/favorites.js"></script>
-  <script src="js/components/downloadManager.js"></script>
   <script src="js/components/songDetails.js"></script>
   <script src="js/components/playlists.js"></script>
   <script src="js/components/sleepTimer.js"></script>

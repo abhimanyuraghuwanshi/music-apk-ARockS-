@@ -134,6 +134,28 @@ class MainActivity : ComponentActivity() {
                         return handleRelatedRequest(url)
                     }
 
+                    // Serve local assets (css, js, images) for https://abhimusic.local/
+                    if (url.startsWith("https://abhimusic.local/")) {
+                        val path = url.removePrefix("https://abhimusic.local/").substringBefore("?")
+                        if (path.isNotEmpty()) {
+                            try {
+                                val mime = when {
+                                    path.endsWith(".css") -> "text/css"
+                                    path.endsWith(".js") -> "application/javascript"
+                                    path.endsWith(".png") -> "image/png"
+                                    path.endsWith(".jpg") || path.endsWith(".jpeg") -> "image/jpeg"
+                                    path.endsWith(".svg") -> "image/svg+xml"
+                                    path.endsWith(".html") -> "text/html"
+                                    else -> "application/octet-stream"
+                                }
+                                val inputStream = assets.open(path)
+                                return WebResourceResponse(mime, "UTF-8", inputStream)
+                            } catch (e: Exception) {
+                                Log.w(TAG, "Asset not found: $path")
+                            }
+                        }
+                    }
+
                     return super.shouldInterceptRequest(view, request)
                 }
             }

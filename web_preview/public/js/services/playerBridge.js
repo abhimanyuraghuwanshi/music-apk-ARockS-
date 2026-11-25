@@ -1,4 +1,4 @@
-    // --- YouTube API Bridge with Automatic Ad-Skipping ---
+    // --- YouTube API Bridge with Automatic Ad-Skipping & Crystal Clear Audio ---
     function onYouTubeIframeAPIReady() {
       player = new YT.Player('yt-hidden-player', {
         height: '10',

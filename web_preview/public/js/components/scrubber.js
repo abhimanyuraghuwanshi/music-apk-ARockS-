@@ -8,9 +8,7 @@
         const clientX = e.touches ? e.touches[0].clientX : e.clientX;
         const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
         let totalDuration = 0;
-        if (offlineAudioPlayer && offlineAudioPlayer.src && offlineAudioPlayer.duration) {
-          totalDuration = offlineAudioPlayer.duration;
-        } else if (player && player.getDuration) {
+        if (player && player.getDuration) {
           totalDuration = player.getDuration() || 0;
         }
         return { ratio, seconds: ratio * totalDuration };
@@ -59,9 +57,7 @@
         window.removeEventListener('mouseup', onPointerUp);
         window.removeEventListener('touchend', onPointerUp);
 
-        if (offlineAudioPlayer && offlineAudioPlayer.src) {
-          offlineAudioPlayer.currentTime = scrubTargetSec;
-        } else if (player && player.seekTo) {
+        if (player && player.seekTo) {
           player.seekTo(scrubTargetSec, true);
         }
       }
@@ -73,16 +69,27 @@
     let lastSavedTime = 0;
     function startProgressTracking() {
       stopProgressTracking();
+      if (document.hidden) return; // Battery optimization: skip UI polling when backgrounded
+
+      const fillEl = document.getElementById('scrubberFill');
+      const bufferEl = document.getElementById('scrubberBuffer');
+      const curTimeEl = document.getElementById('currentTime');
+      const totalTimeEl = document.getElementById('totalTime');
+
       progressTimer = setInterval(() => {
-        if (isScrubbing) return;
+        if (isScrubbing || document.hidden) return;
         if (!player || !player.getCurrentTime) return;
         const cur = player.getCurrentTime() || 0;
         const total = player.getDuration() || 0;
         if (total > 0) {
           const pct = (cur / total) * 100;
-          document.getElementById('scrubberFill').style.width = `${pct}%`;
-          document.getElementById('currentTime').textContent = formatTime(cur);
-          document.getElementById('totalTime').textContent = formatTime(total);
+          if (fillEl) fillEl.style.width = `${pct}%`;
+          if (bufferEl && player.getVideoLoadedFraction) {
+            const loaded = player.getVideoLoadedFraction() || 0;
+            bufferEl.style.width = `${Math.min(100, Math.max(0, loaded * 100))}%`;
+          }
+          if (curTimeEl) curTimeEl.textContent = formatTime(cur);
+          if (totalTimeEl) totalTimeEl.textContent = formatTime(total);
           reportNativeProgress(cur, total);
 
           // Battery optimization: throttle localStorage writes to at most once every 5 seconds
@@ -102,6 +109,14 @@
         }
       }, 1000);
     }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        stopProgressTracking();
+      } else if (isPlaying) {
+        startProgressTracking();
+      }
+    });
 
     function stopProgressTracking() {
       if (progressTimer) clearInterval(progressTimer);

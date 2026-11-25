@@ -127,27 +127,27 @@
       transform-origin: 200px 470px;
     }
 
-    /* Arrow A and Letters animation */
+    /* Arrow A and Letters animation - fast, snappy entrance and exit */
     .app-splash-overlay.go .A {
-      animation: splashIn 0.7s ease-out 0.1s both, splashFly 0.8s cubic-bezier(0.5, 0, 0.9, 0.4) 1.1s forwards;
+      animation: splashIn 0.5s ease-out 0.05s both, splashFly 0.55s cubic-bezier(0.5, 0, 0.9, 0.4) 0.75s forwards;
     }
     .app-splash-overlay.go .l {
-      animation: splashIn 0.6s ease-out both, splashDrop 0.8s cubic-bezier(0.5, 0, 0.9, 0.4) forwards;
-      animation-delay: calc(0.3s + var(--i) * 0.07s), calc(1.1s + var(--i) * 0.05s);
+      animation: splashIn 0.45s ease-out both, splashDrop 0.55s cubic-bezier(0.5, 0, 0.9, 0.4) forwards;
+      animation-delay: calc(0.18s + var(--i) * 0.04s), calc(0.75s + var(--i) * 0.03s);
     }
 
     /* Sound waves entrance */
     .app-splash-overlay.go .sound-bars rect {
-      animation: splashIn 0.6s ease-out 0.3s both, outerBarsDrop 0.6s cubic-bezier(0.5, 0, 0.9, 0.4) 1.25s forwards;
+      animation: splashIn 0.45s ease-out 0.2s both, outerBarsDrop 0.45s cubic-bezier(0.5, 0, 0.9, 0.4) 0.85s forwards;
     }
     @keyframes outerBarsDrop {
       from { opacity: 1; transform: none; }
-      to { opacity: 0; transform: translateY(400px); }
+      to { opacity: 0; transform: translateY(350px); }
     }
 
-    /* Middle bar: empty interior with mint stroke like other bars; becomes transparent window on zoom */
+    /* Middle bar: ONLY this bar reveals home screen inside it as it zooms */
     .app-splash-overlay.go .bar-center {
-      animation: splashIn 0.6s ease-out 0.35s both, centerBarFadeToTransparent 0.35s ease 1.65s forwards;
+      animation: splashIn 0.45s ease-out 0.22s both, centerBarFadeToTransparent 0.2s ease 1.05s forwards;
     }
     @keyframes centerBarFadeToTransparent {
       0% {
@@ -160,19 +160,19 @@
       }
     }
 
-    /* Mask hole: activates at 1.7s when zoom begins */
+    /* Mask hole: punches through ONLY for the middle bar at zoom start */
     .app-splash-overlay.go .mask-center-bar {
       opacity: 0;
-      animation: maskHoleOpen 0.2s ease 1.68s forwards;
+      animation: maskHoleOpen 0.15s ease 1.08s forwards;
     }
     @keyframes maskHoleOpen {
       from { opacity: 0; }
       to { opacity: 1; }
     }
 
-    /* Zoom expansion of center bar */
+    /* Zoom expansion of center bar to reveal entire home screen smoothly */
     .app-splash-overlay.go .zoom {
-      animation: splashZoom 0.85s cubic-bezier(0.65, 0, 0.9, 0.45) 1.7s both;
+      animation: splashZoom 0.65s cubic-bezier(0.5, 0, 0.85, 0.35) 1.1s both;
     }
     .app-splash-overlay.done {
       display: none !important;
@@ -180,7 +180,7 @@
     }
 
     @keyframes splashIn {
-      from { opacity: 0; transform: translateY(24px); }
+      from { opacity: 0; transform: translateY(20px); }
       to { opacity: 1; transform: none; }
     }
     @keyframes splashFly {
@@ -193,15 +193,15 @@
     }
     @keyframes splashZoom {
       from { transform: scale(1); }
-      to { transform: scale(52); }
+      to { transform: scale(58); }
     }
 
     /* Fast emergence animation for appFrame when zoom starts */
     .app-container.app-zooming {
-      animation: homeZoomIn 0.7s cubic-bezier(0.2, 0.9, 0.3, 1) 1.7s both;
+      animation: homeZoomIn 0.55s cubic-bezier(0.2, 0.9, 0.3, 1) 1.1s both;
     }
     @keyframes homeZoomIn {
-      from { transform: scale(0.96); }
+      from { transform: scale(0.97); }
       to { transform: scale(1); }
     }
 
@@ -2082,6 +2082,18 @@
     .scrubber-track:hover, .scrubber-track.scrubbing {
       height: 8px;
     }
+    .scrubber-buffer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: 0%;
+      background: rgba(255, 255, 255, 0.35);
+      border-radius: var(--radius-full);
+      pointer-events: none;
+      transition: width 0.4s linear;
+      z-index: 1;
+    }
     .scrubber-fill {
       height: 100%;
       background: var(--spotify-text);
@@ -2089,6 +2101,7 @@
       width: 0%;
       position: relative;
       pointer-events: none;
+      z-index: 2;
     }
     .scrubber-track:hover .scrubber-fill, .scrubber-track.scrubbing .scrubber-fill {
       background: var(--spotify-green);

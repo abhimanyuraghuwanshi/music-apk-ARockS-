@@ -1,12 +1,5 @@
     // --- Playback Management ---
     function playSong(song, addToQueue = true, context = null) {
-      if (offlineAudioPlayer && offlineAudioPlayer.src) {
-        try {
-          offlineAudioPlayer.pause();
-          offlineAudioPlayer.src = '';
-        } catch (e) {}
-      }
-
       currentSong = song;
 
       hasPlayedMusicThisSession = true;
@@ -59,10 +52,15 @@
       renderQueueList();
       if (typeof renderRecentCarousel === 'function') renderRecentCarousel(false);
 
+      const bufEl = document.getElementById('scrubberBuffer');
+      if (bufEl) bufEl.style.width = '0%';
+      const fillEl = document.getElementById('scrubberFill');
+      if (fillEl) fillEl.style.width = '0%';
+
       if (player && isPlayerReady) {
         player.loadVideoById({
           videoId: song.id,
-          suggestedQuality: isHDQuality ? 'hd1080' : 'default'
+          suggestedQuality: isHDQuality ? 'hd720' : 'default'
         });
       }
 
@@ -85,16 +83,6 @@
     }
 
     function togglePlayPause() {
-      // If offline HTML5 audio is active
-      if (offlineAudioPlayer && offlineAudioPlayer.src) {
-        if (isPlaying) {
-          offlineAudioPlayer.pause();
-        } else {
-          offlineAudioPlayer.play().catch(e => console.warn(e));
-        }
-        return;
-      }
-
       if (!player) return;
       if (isPlaying) {
         player.pauseVideo();
@@ -258,7 +246,7 @@
       if (player && isPlayerReady) {
         try {
           if (isHDQuality) {
-            player.setPlaybackQuality('hd1080');
+            player.setPlaybackQuality('hd720');
           } else {
             player.setPlaybackQuality('default');
           }

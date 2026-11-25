@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.PersonalMusicPlayer" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">#0b1a12</item>
+        <item name="android:navigationBarColor">#0b1a12</item>
+        <item name="android:windowBackground">#0b1a12</item>
+        <item name="android:fitsSystemWindows">true</item>
+        <item name="android:windowSplashScreenBackground">#0b1a12</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+    </style>
+</resources>

@@ -1,5 +1,31 @@
     // --- Home Feeds: Recent, Most Listened, Featured, Hindi, English ---
     let playCounts = JSON.parse(localStorage.getItem('my_music_play_counts') || '{}');
+    
+    // Persistent Feed Cache with 6-hour TTL to save mobile data drastically
+    const CACHE_TTL_MS = 6 * 60 * 60 * 1000; // 6 hours
+    function getCachedFeed(key) {
+      try {
+        const itemStr = localStorage.getItem('arocks_feed_' + key);
+        if (!itemStr) return null;
+        const item = JSON.parse(itemStr);
+        if (Date.now() - item.time < CACHE_TTL_MS && item.data && item.data.length > 0) {
+          return item.data;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function setCachedFeed(key, data) {
+      try {
+        if (data && data.length > 0) {
+          localStorage.setItem('arocks_feed_' + key, JSON.stringify({
+            time: Date.now(),
+            data: data
+          }));
+        }
+      } catch (e) {}
+    }
+
     const apiCache = {};
 
     function recordPlayCount(song) {
@@ -15,8 +41,9 @@
       if (history && history.length > 0) {
         renderRecentCompactCards(el, history.slice(0, 20));
       } else if (allowFetchFallback) {
-        if (apiCache['recent_fallback']) {
-          renderRecentCompactCards(el, apiCache['recent_fallback']);
+        const cached = getCachedFeed('recent_fallback') || apiCache['recent_fallback'];
+        if (cached) {
+          renderRecentCompactCards(el, cached);
           return;
         }
         el.innerHTML = `<div style="padding: 16px; color: var(--spotify-subtext); font-size: 13px;"><i class="fa-solid fa-spinner fa-spin" style="color:var(--spotify-green);"></i> Loading recent hits...</div>`;
@@ -25,6 +52,7 @@
           .then(data => {
             const results = (data.results || []).slice(0, 20);
             apiCache['recent_fallback'] = results;
+            setCachedFeed('recent_fallback', results);
             renderRecentCompactCards(el, results);
           })
           .catch(() => {
@@ -80,8 +108,9 @@
         .slice(0, 20);
 
       if (sortedList.length < 5) {
-        if (apiCache['most_listened_fallback']) {
-          const extra = apiCache['most_listened_fallback'].filter(s => !sortedList.some(x => x.id === s.id));
+        const cachedMost = getCachedFeed('most_listened_fallback') || apiCache['most_listened_fallback'];
+        if (cachedMost) {
+          const extra = cachedMost.filter(s => !sortedList.some(x => x.id === s.id));
           renderCarouselItems(carouselEl, [...sortedList, ...extra].slice(0, 20));
           return;
         }
@@ -91,6 +120,7 @@
           .then(data => {
             const results = (data.results || []);
             apiCache['most_listened_fallback'] = results;
+            setCachedFeed('most_listened_fallback', results);
             const extra = results.filter(s => !sortedList.some(x => x.id === s.id));
             const merged = [...sortedList, ...extra].slice(0, 20);
             renderCarouselItems(carouselEl, merged);
@@ -106,8 +136,9 @@
       const el = document.getElementById('carouselHindi');
       if (!el) return;
 
-      if (!forceRefresh && apiCache['hindi']) {
-        renderCarouselItems(el, apiCache['hindi']);
+      const cached = (!forceRefresh && (getCachedFeed('hindi') || apiCache['hindi']));
+      if (cached) {
+        renderCarouselItems(el, cached);
         return;
       }
 
@@ -116,6 +147,7 @@
         .then(data => {
           const results = (data.results || []).slice(0, 20);
           apiCache['hindi'] = results;
+          setCachedFeed('hindi', results);
           renderCarouselItems(el, results);
         })
         .catch(err => {
@@ -129,8 +161,9 @@
       const el = document.getElementById('carouselEnglish');
       if (!el) return;
 
-      if (!forceRefresh && apiCache['english']) {
-        renderCarouselItems(el, apiCache['english']);
+      const cached = (!forceRefresh && (getCachedFeed('english') || apiCache['english']));
+      if (cached) {
+        renderCarouselItems(el, cached);
         return;
       }
 
@@ -139,6 +172,7 @@
         .then(data => {
           const results = (data.results || []).slice(0, 20);
           apiCache['english'] = results;
+          setCachedFeed('english', results);
           renderCarouselItems(el, results);
         })
         .catch(err => {
@@ -152,8 +186,9 @@
       const el = document.getElementById('carouselPunjabi');
       if (!el) return;
 
-      if (!forceRefresh && apiCache['punjabi']) {
-        renderCarouselItems(el, apiCache['punjabi']);
+      const cached = (!forceRefresh && (getCachedFeed('punjabi') || apiCache['punjabi']));
+      if (cached) {
+        renderCarouselItems(el, cached);
         return;
       }
 
@@ -162,6 +197,7 @@
         .then(data => {
           const results = (data.results || []).slice(0, 20);
           apiCache['punjabi'] = results;
+          setCachedFeed('punjabi', results);
           renderCarouselItems(el, results);
         })
         .catch(err => {

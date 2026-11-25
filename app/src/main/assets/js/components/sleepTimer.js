@@ -169,8 +169,8 @@
       }).join('');
     }
 
-    const librarySubTabsOrder = ['subDownloaded', 'subPlaylists', 'subLiked', 'subRecent'];
-    let currentLibrarySubTab = 'subDownloaded';
+    const librarySubTabsOrder = ['subPlaylists', 'subLiked', 'subRecent'];
+    let currentLibrarySubTab = 'subPlaylists';
 
     function switchLibrarySubTab(subId) {
       if (subId === currentLibrarySubTab && document.getElementById(subId).classList.contains('active-sub')) {
@@ -197,8 +197,7 @@
         targetSub.classList.add('active-sub', isForward ? 'slide-in-right' : 'slide-in-left');
       }
 
-      if (subId === 'subDownloaded' && window.renderDownloadedSongs) renderDownloadedSongs();
-      else if (subId === 'subPlaylists') renderPlaylists();
+      if (subId === 'subPlaylists') renderPlaylists();
       else if (subId === 'subLiked') renderFavorites();
       else if (subId === 'subRecent') renderHistory();
     }
