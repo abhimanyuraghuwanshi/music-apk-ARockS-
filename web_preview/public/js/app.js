@@ -110,9 +110,10 @@
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
         splashEl.classList.add('done');
       } else {
+        if (appFrameEl) appFrameEl.classList.add('app-zooming');
         setTimeout(() => {
           splashEl.classList.add('done');
-          if (appFrameEl) appFrameEl.classList.add('app-emerging');
+          if (appFrameEl) appFrameEl.classList.remove('app-zooming');
         }, 3250);
       }
     }
