@@ -73,8 +73,14 @@
           <div class="recent-square-card" data-song-id="${song.id}" onclick="playPreviouslyPlayedSong(JSON.parse(decodeURIComponent('${safe}')))">
             <div class="recent-square-thumb-wrap">
               <img src="${song.thumbnail}" class="recent-square-thumb" alt="${song.title}" loading="lazy">
-              <button class="recent-square-playnext-btn" onclick="event.stopPropagation(); setAsPlayNext(JSON.parse(decodeURIComponent('${safe}')));" title="Play Next">
-                <i class="fa-solid fa-forward"></i>
+              <button class="recent-square-playnext-btn" onclick="event.stopPropagation(); setAsPlayNext(JSON.parse(decodeURIComponent('${safe}')));" title="Add to Queue">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="3" y1="6" x2="17" y2="6"></line>
+                  <line x1="3" y1="12" x2="13" y2="12"></line>
+                  <line x1="3" y1="18" x2="10" y2="18"></line>
+                  <line x1="17" y1="13" x2="17" y2="21"></line>
+                  <line x1="13" y1="17" x2="21" y2="17"></line>
+                </svg>
               </button>
             </div>
             <div class="recent-square-meta">
@@ -221,11 +227,14 @@
           <div class="spotify-card" data-song-id="${song.id}" onclick="${clickHandler}">
             <div class="card-img-wrap">
               <img src="${song.thumbnail}" class="card-img" alt="${song.title}" loading="lazy">
-              <button class="card-add-playlist-btn" onclick="event.stopPropagation(); openAddToPlaylist(JSON.parse(decodeURIComponent('${safe}')));" title="Add to Playlist">
-                <i class="fa-solid fa-plus"></i>
-              </button>
-              <button class="card-play-next-btn" onclick="event.stopPropagation(); setAsPlayNext(JSON.parse(decodeURIComponent('${safe}')));" title="Play Next">
-                <i class="fa-solid fa-forward"></i>
+              <button class="card-play-next-btn" onclick="event.stopPropagation(); setAsPlayNext(JSON.parse(decodeURIComponent('${safe}')));" title="Add to Queue">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="3" y1="6" x2="17" y2="6"></line>
+                  <line x1="3" y1="12" x2="13" y2="12"></line>
+                  <line x1="3" y1="18" x2="10" y2="18"></line>
+                  <line x1="17" y1="13" x2="17" y2="21"></line>
+                  <line x1="13" y1="17" x2="21" y2="17"></line>
+                </svg>
               </button>
             </div>
             <div class="card-title">${song.title}</div>
@@ -252,8 +261,8 @@
             </div>
           </div>
           <div class="row-actions">
-            <button class="row-action-btn" onclick="event.stopPropagation(); setAsPlayNext(JSON.parse(decodeURIComponent('${safe}')))" title="Play Next">
-              <i class="fa-solid fa-forward"></i>
+            <button class="row-action-btn" onclick="event.stopPropagation(); setAsPlayNext(JSON.parse(decodeURIComponent('${safe}')))" title="Add to Queue">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="17" y2="6"></line><line x1="3" y1="12" x2="13" y2="12"></line><line x1="3" y1="18" x2="10" y2="18"></line><line x1="17" y1="13" x2="17" y2="21"></line><line x1="13" y1="17" x2="21" y2="17"></line></svg>
             </button>
             <button class="row-action-btn" onclick="event.stopPropagation(); openSongActionMenu(JSON.parse(decodeURIComponent('${safe}')))" title="More Options">
               <i class="fa-solid fa-ellipsis-vertical"></i>

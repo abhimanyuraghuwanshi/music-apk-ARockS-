@@ -32,8 +32,8 @@
               <div class="queue-item-title">${s.title}</div>
               <div class="queue-item-artist">${s.artist}</div>
             </div>
-            <button class="row-action-btn" onclick="event.stopPropagation(); setAsPlayNext(JSON.parse(decodeURIComponent('${safe}')))">
-              <i class="fa-solid fa-forward"></i>
+            <button class="row-action-btn" onclick="event.stopPropagation(); setAsPlayNext(JSON.parse(decodeURIComponent('${safe}')))" title="Add to Queue">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="17" y2="6"></line><line x1="3" y1="12" x2="13" y2="12"></line><line x1="3" y1="18" x2="10" y2="18"></line><line x1="17" y1="13" x2="17" y2="21"></line><line x1="13" y1="17" x2="21" y2="17"></line></svg>
             </button>
             <button class="queue-remove-btn" onclick="event.stopPropagation(); removePlayedQueueItem('${s.id}')">
               <i class="fa-solid fa-xmark"></i>
@@ -98,7 +98,7 @@
       } else {
         html += `
           <div style="text-align:center; padding:24px 10px; color:var(--spotify-subtext); font-size:12px;">
-            No upcoming songs. Search any song and tap <i class="fa-solid fa-forward" style="color:var(--spotify-green);"></i> to add to Play Next!
+            No upcoming songs. Search any song and tap <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="var(--spotify-green)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; margin:0 2px;"><line x1="3" y1="6" x2="17" y2="6"></line><line x1="3" y1="12" x2="13" y2="12"></line><line x1="3" y1="18" x2="10" y2="18"></line><line x1="17" y1="13" x2="17" y2="21"></line><line x1="13" y1="17" x2="21" y2="17"></line></svg> to add to Play Next!
           </div>
         `;
       }
