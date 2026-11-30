@@ -66,6 +66,10 @@
         }
       }
 
+      if (queue.slice(queueIndex + 1).length < 3) {
+        autoPopulateRelatedQueue(song, 5);
+      }
+
       saveLastListened(song);
       saveHistory(song);
       recordPlayCount(song);
@@ -137,16 +141,109 @@
       highlightActiveRows();
     }
 
+    let isGeneratingQueueSuggestions = false;
+
+    function extractMovieOrAlbumQuery(seedSong) {
+      const title = (seedSong.title || '').trim();
+      // Check for common movie/album patterns: "Song | Movie", "Song (From \"Movie\")", "Song - Movie"
+      const fromMatch = title.match(/\(?\s*from\s+["']?([^"')]+)["']?\)?/i);
+      if (fromMatch && fromMatch[1]) return `${fromMatch[1].trim()} movie songs`;
+      const pipeParts = title.split('|').map(p => p.trim()).filter(Boolean);
+      if (pipeParts.length >= 2) return `${pipeParts[1]} songs`;
+      const dashParts = title.split(' - ').map(p => p.trim()).filter(Boolean);
+      if (dashParts.length >= 2) return `${dashParts[1]} songs`;
+      return `${title} related songs`;
+    }
+
+    async function autoPopulateRelatedQueue(seedSong, limit = 5) {
+      if (!seedSong || !seedSong.id) return;
+      if (isGeneratingQueueSuggestions) return;
+      isGeneratingQueueSuggestions = true;
+      renderQueueList();
+
+      try {
+        let related = [];
+        // 1. Priority 1: Related movie/album songs + YouTube related mix
+        const movieQuery = extractMovieOrAlbumQuery(seedSong);
+        const [relRes, movieRes] = await Promise.allSettled([
+          fetch('/api/related?id=' + encodeURIComponent(seedSong.id)).then(r => r.ok ? r.json() : null),
+          fetch('/api/search?q=' + encodeURIComponent(movieQuery)).then(r => r.ok ? r.json() : null)
+        ]);
+        if (movieRes.status === 'fulfilled' && movieRes.value?.results) {
+          related.push(...movieRes.value.results.slice(0, 6));
+        }
+        if (relRes.status === 'fulfilled' && relRes.value?.results) {
+          related.push(...relRes.value.results);
+        }
+
+        // 2. Priority 2: Genre / mood / language relevance
+        if (related.length < limit + 3) {
+          const genreQuery = `${seedSong.title.split('|')[0].trim()} ${seedSong.category || 'music'} songs`;
+          try {
+            const res = await fetch('/api/search?q=' + encodeURIComponent(genreQuery));
+            if (res.ok) {
+              const data = await res.json();
+              related.push(...(data.results || []).slice(0, 6));
+            }
+          } catch (e) {}
+        }
+
+        // 3. Priority 3: Artist songs last
+        if (related.length < limit + 5 && seedSong.artist && seedSong.artist !== 'Unknown Artist') {
+          try {
+            const res = await fetch('/api/search?q=' + encodeURIComponent(`${seedSong.artist} songs`));
+            if (res.ok) {
+              const data = await res.json();
+              related.push(...(data.results || []).slice(0, 6));
+            }
+          } catch (e) {}
+        }
+
+        // Ignore if user switched to a different seed song while fetching
+        if (!currentSong || currentSong.id !== seedSong.id) return;
+
+        const existingIds = new Set(queue.map(s => s.id));
+        existingIds.add(seedSong.id);
+        playedQueueHistory.slice(-10).forEach(s => existingIds.add(s.id));
+
+        const filtered = [];
+        for (const item of related) {
+          if (item && item.id && !existingIds.has(item.id)) {
+            existingIds.add(item.id);
+            filtered.push(item);
+            if (filtered.length >= limit) break;
+          }
+        }
+
+        if (filtered.length > 0) {
+          queue.push(...filtered);
+          saveLastListened(currentSong);
+        }
+      } finally {
+        isGeneratingQueueSuggestions = false;
+        renderQueueList();
+      }
+    }
+
     function setAsPlayNext(song) {
       if (!currentSong) {
         playSong(song, true);
         showToast('Playing now');
         return;
       }
-      const insertAt = queueIndex + 1;
+      const currentTrackId = (queue[queueIndex] && queue[queueIndex].id) || currentSong.id;
       queue = queue.filter((s, idx) => idx === queueIndex || s.id !== song.id);
+      const updatedIdx = queue.findIndex(s => s.id === currentTrackId);
+      if (updatedIdx !== -1) {
+        queueIndex = updatedIdx;
+      }
+      const insertAt = queueIndex + 1;
       queue.splice(insertAt, 0, song);
 
+      playedQueueHistory = playedQueueHistory.filter(s => s.id !== song.id);
+      localStorage.setItem('my_music_played_queue', JSON.stringify(playedQueueHistory));
+
+      saveLastListened(currentSong);
       renderQueueList();
       showToast('Added to Play Next');
     }

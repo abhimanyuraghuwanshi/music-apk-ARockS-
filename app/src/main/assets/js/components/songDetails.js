@@ -1,27 +1,28 @@
     // --- SONG FULL DETAILS MODAL ---
     let currentDetailsCache = {};
 
-    function openSongDetailsModal() {
-      if (!currentSong) return;
+    function openSongDetailsModal(targetTrack = null) {
+      const song = targetTrack || currentSong;
+      if (!song) return;
       const contentEl = document.getElementById('songDetailsContent');
       contentEl.innerHTML = `<div style="text-align:center; padding:20px; color:var(--spotify-subtext);"><i class="fa-solid fa-spinner fa-spin"></i> Loading details...</div>`;
       document.getElementById('songDetailsModal').classList.add('active');
 
-      const cached = currentDetailsCache[currentSong.id];
+      const cached = currentDetailsCache[song.id];
       if (cached) {
         renderSongDetails(cached);
         return;
       }
 
-      // Initial fast render using currentSong attributes
-      renderSongDetails(currentSong);
+      // Initial fast render using song attributes
+      renderSongDetails(song);
 
-      fetch(`/api/details?id=${currentSong.id}`)
+      fetch(`/api/details?id=${song.id}`)
         .then(res => res.json())
         .then(data => {
           if (data && data.details) {
-            const merged = { ...currentSong, ...data.details };
-            currentDetailsCache[currentSong.id] = merged;
+            const merged = { ...song, ...data.details };
+            currentDetailsCache[song.id] = merged;
             renderSongDetails(merged);
           }
         })
@@ -97,6 +98,13 @@
       const s = actionSheetCurrentSong;
       closeSongActionMenu();
       setAsPlayNext(s);
+    }
+
+    function onSheetSongDetails() {
+      if (!actionSheetCurrentSong) return;
+      const s = actionSheetCurrentSong;
+      closeSongActionMenu();
+      openSongDetailsModal(s);
     }
 
     function onSheetToggleFav() {

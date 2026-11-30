@@ -16,10 +16,15 @@
   <div id="appSplashScreen" class="app-splash-overlay go" aria-label="ARocks Launching">
     <svg class="splash-svg-ov" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <defs>
-        <!-- Mask: initially opaque white, middle bar cut out when zoom begins -->
+        <!-- Mask: initially opaque white, all 5 bars cut out to reveal home screen inside -->
         <mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="800">
           <rect width="400" height="800" fill="#fff"/>
-          <!-- Only the middle bar punches a hole through to the home screen -->
+          <g class="sound-bars" fill="#000">
+            <rect class="bar-outer bar-1" x="103" y="445" width="26" height="50" rx="13"/>
+            <rect class="bar-outer bar-2" x="145" y="425" width="26" height="90" rx="13"/>
+            <rect class="bar-outer bar-4" x="229" y="425" width="26" height="90" rx="13"/>
+            <rect class="bar-outer bar-5" x="271" y="445" width="26" height="50" rx="13"/>
+          </g>
           <g class="zoom" fill="#000">
             <rect class="mask-center-bar" x="187" y="400" width="26" height="140" rx="13"/>
           </g>
@@ -40,9 +45,9 @@
         <rect class="bar-outer bar-5" x="271" y="445" width="26" height="50" rx="13" fill="transparent" stroke="#1ed760" stroke-width="3"/>
       </g>
 
-      <!-- Center zoom bar: empty dark interior like other bars with mint stroke, then zooms open to reveal home -->
+      <!-- Center zoom bar: transparent interior with mint stroke, then zooms open to reveal home -->
       <g class="zoom center-zoom-group">
-        <rect class="bar-center" x="187" y="400" width="26" height="140" rx="13" stroke="#a7f3d0" stroke-width="3.5" fill="#0a0f0c"/>
+        <rect class="bar-center" x="187" y="400" width="26" height="140" rx="13" stroke="#a7f3d0" stroke-width="3.5" fill="transparent"/>
       </g>
       <g class="A"><g transform="translate(200 300) scale(1.7)">
         <path d="M0 -56 L54 56 L0 34 L-54 56 Z M0 -14 L12 18 L-12 18 Z" fill="#1ed760" fill-rule="evenodd"/>
@@ -526,6 +531,10 @@
           <button class="sheet-action-item" id="sheetPlaylistBtn" onclick="onSheetAddToPlaylist()">
             <div class="sheet-action-icon"><i class="fa-solid fa-plus"></i></div>
             <div class="sheet-action-label">Add to Playlist</div>
+          </button>
+          <button class="sheet-action-item" id="sheetDetailsBtn" onclick="onSheetSongDetails()">
+            <div class="sheet-action-icon"><i class="fa-solid fa-circle-info"></i></div>
+            <div class="sheet-action-label">Song Details</div>
           </button>
         </div>
       </div>

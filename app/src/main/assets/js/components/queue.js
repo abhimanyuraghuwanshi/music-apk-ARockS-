@@ -95,6 +95,12 @@
             </div>
           `;
         }).join('');
+      } else if (typeof isGeneratingQueueSuggestions !== 'undefined' && isGeneratingQueueSuggestions) {
+        html += `
+          <div style="text-align:center; padding:24px 10px; color:var(--spotify-subtext); font-size:12px;">
+            <i class="fa-solid fa-spinner fa-spin" style="color:var(--spotify-green); margin-right:6px;"></i> Finding related songs...
+          </div>
+        `;
       } else {
         html += `
           <div style="text-align:center; padding:24px 10px; color:var(--spotify-subtext); font-size:12px;">
